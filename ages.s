@@ -188,7 +188,7 @@ m_section_superfree Item_Parents NAMESPACE itemParents
 	.include {"{GAME_DATA_DIR}/itemUsageTables.s"}
 .ends
 
-m_section_superfree Bank_6_Raft NAMESPACE bank6Raft
+m_section_superfree Bank_6_Raft NAMESPACE bank6
 	; split this into its own separate section since there's a bit more data in the
 	; special object animation pointer tables now, and this is pushing it overfull
 	.include "object_code/ages/specialObjects/raft.s"

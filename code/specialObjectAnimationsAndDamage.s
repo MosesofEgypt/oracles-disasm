@@ -694,11 +694,7 @@ getTransformedLinkID:
 +
 	; Rings do nothing in sidescrolling, underwater areas
 	ld a,(wTilesetFlags)
-.if defined(ROM_AGES) || defined(ROM_COMBO)
 	and TILESETFLAG_UNDERWATER | TILESETFLAG_SIDESCROLL
-.else
-	and TILESETFLAG_40 | TILESETFLAG_SIDESCROLL
-.endif
 	jr nz,++
 
 	; Apparently, you can't be transformed when the menu is disabled
@@ -1031,7 +1027,7 @@ linkUpdateDamageToApplyForRings:
 	callabaf bank0Ext.applyCurseArmorDamageCap
 
 	; calculate and apply dodge chance
-	; for each luck ring, give a 25% chance to reduce damage taken to 1/4 heart
+	; for each luck ring, give a chance to reduce damage taken to 1/4 heart
 	ld e,$01
 
 	ldbc GREEN_LUCK_RING, BLUE_LUCK_RING

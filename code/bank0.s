@@ -9324,6 +9324,8 @@ isValidTargetForJudo:
 	dbrev %11101101 %01100110 ; 0x30-0x3f
 	dbrev %11010000 %11111110 ; 0x40-0x4f
 	dbrev %01100000 %00000000 ; 0x50-0x5f
+	dbrev %00000000 %00000000 ; 0x60-0x6f
+	dbrev %00000000 %00000000 ; 0x70-0x7f
 
 getLinkMaxHealth:
 	isRingEquipped CURSED_RED_RING
@@ -9962,124 +9964,6 @@ scriptCmd_loadScript:
 	ret
 
 ;;
-interactionAnimate:
-	ld h,d
-	ld l,Interaction.animCounter
-	dec (hl)
-	ret nz
-
-	ldh a,(<hRomBank)
-	push af
-.if defined(ROM_COMBO)
-	ld a,:interactionAnimationTable_seasons
-	call wIsSeasons
-	jr c,+
-		ld a,:interactionAnimationTable_ages
-	+
-.else
-	ld a,:interactionAnimationTable
-.endif
-	setrombank
-	ld l,Interaction.animPointer
-	jr _interactionNextAnimationFrame
-
-;;
-; @param	a	Animation index
-interactionSetAnimation:
-	add a
-	ld c,a
-	ld b,$00
-	ldh a,(<hRomBank)
-	push af
-.if defined(ROM_COMBO)
-	ld a,:interactionAnimationTable_seasons
-	ld hl,interactionAnimationTable_seasons
-	call wIsSeasons
-	jr c,+
-		ld a,:interactionAnimationTable_ages
-		ld hl,interactionAnimationTable_ages
-	+
-.else
-	ld hl,interactionAnimationTable
-	ld a,:interactionAnimationTable
-.endif
-	setrombank
-	ld e,Interaction.id
-	ld a,(de)
-	rst_addDoubleIndex
-	derefHl
-	add hl,bc
-
-;;
-_interactionNextAnimationFrame:
-	derefHl
-
-	; Byte 0: how many frames to hold it (or $ff to loop)
-	ldi a,(hl)
-	cp $ff
-	jr nz,++
-
-	; If $ff, animation loops
-	ld b,a
-	ld c,(hl)
-	add hl,bc
-	ldi a,(hl)
-++
-	ld e,Interaction.animCounter
-	ld (de),a
-
-	; Byte 1: frame index (store in bc for now)
-	ldi a,(hl)
-	ld c,a
-	ld b,$00
-
-	; Interaction.animParameter
-	inc e
-	; Byte 2: general-purpose information on animation state? No specific
-	; purpose? Some interactions use this to delete themselves when their
-	; animation finishes.
-	ldi a,(hl)
-	ld (de),a
-
-	; Interaction.animPointer
-	inc e
-	; Save the current position in the animation
-	ld a,l
-	ld (de),a
-	inc e
-	ld a,h
-	ld (de),a
-
-.if defined(ROM_COMBO)
-	ld hl,interactionOamDataTable_seasons
-	call wIsSeasons
-	jr c,+
-		ld hl,interactionOamDataTable_ages
-	+
-.else
-	ld hl,interactionOamDataTable
-.endif
-	ld e,Interaction.id
-	ld a,(de)
-	rst_addDoubleIndex
-	rst_derefHl
-	add hl,bc
-
-	; Set the address of the oam data
-	ld e,Interaction.oamDataAddress
-	ldi a,(hl)
-	ld (de),a
-	inc e
-	ldi a,(hl)
-	and $3f
-	or $40
-	ld (de),a
-
-	pop af
-	setrombank
-	ret
-
-;;
 ; Stops Link from passing through the object.
 ;
 ; Used for minecarts, other things?
@@ -10568,121 +10452,6 @@ objectCreateFloatingMusicNote:
 	ret
 
 ;;
-enemyAnimate:
-	ld h,d
-	ld l,Enemy.animCounter
-	dec (hl)
-	ret nz
-
-	ldh a,(<hRomBank)
-	push af
-.if defined(ROM_COMBO)
-	ld a,:enemyAnimationTable_seasons
-	call wIsSeasons
-	jr c,+
-		ld a,:enemyAnimationTable_ages
-	+
-.else
-	ld a,:enemyAnimationTable
-.endif
-	setrombank
-	ld l,Enemy.animPointer
-	jr _enemyNextAnimationFrame
-
-;;
-; @param a Animation index
-;
-enemySetAnimation:
-	add a
-	ld c,a
-	ld b,$00
-	ldh a,(<hRomBank)
-	push af
-.if defined(ROM_COMBO)
-	ld a,:enemyAnimationTable_seasons
-	ld hl,enemyAnimationTable_seasons
-	call wIsSeasons
-	jr c,+
-		ld a,:enemyAnimationTable_ages
-		ld hl,enemyAnimationTable_ages
-	+
-.else
-	ld hl,enemyAnimationTable
-	ld a,:enemyAnimationTable
-.endif
-	setrombank
-	ld e,Enemy.id
-	ld a,(de)
-	rst_addDoubleIndex
-	derefHl
-	add hl,bc
-
-;;
-_enemyNextAnimationFrame:
-	derefHl
-
-	; Byte 0: how many frames to hold it (or $ff to loop)
-	ldi a,(hl)
-	cp $ff
-	jr nz,++
-
-	; If $ff, animation loops
-	ld b,a
-	ld c,(hl)
-	add hl,bc
-	ldi a,(hl)
-++
-	ld e,Enemy.animCounter
-	ld (de),a
-
-	; Byte 1: frame index (store in bc for now)
-	ldi a,(hl)
-	ld c,a
-	ld b,$00
-
-	; Enemy.animParameter
-	inc e
-	ldi a,(hl)
-	ld (de),a
-
-	; Enemy.animPointer
-	inc e
-	; Save the current position in the animation
-	ld a,l
-	ld (de),a
-	inc e
-	ld a,h
-	ld (de),a
-
-.if defined(ROM_COMBO)
-	ld hl,enemyOamDataTable_seasons
-	call wIsSeasons
-	jr c,+
-		ld hl,enemyOamDataTable_ages
-	+
-.else
-	ld hl,enemyOamDataTable
-.endif
-	ld e,Enemy.id
-	ld a,(de)
-	rst_addDoubleIndex
-	derefHl
-	add hl,bc
-
-	; Set the address of the oam data
-	ld e,Enemy.oamDataAddress
-	ldi a,(hl)
-	ld (de),a
-	inc e
-	ldi a,(hl)
-	and $3f
-	ld (de),a
-
-	pop af
-	setrombank
-	ret
-
-;;
 ; See the below functions.
 ;
 enemyDie_uncounted_withoutItemDrop:
@@ -10805,83 +10574,121 @@ enemyDie:
 	jp playSound
 
 ;;
+interactionAnimate:
+	ld l,Interaction.animCounter
+	ld b,0	; interaction pointers start 0 bytes into the table.
+	jr _doObjectAnimate
+
+;;
+enemyAnimate:
+	ld l,Enemy.animCounter
+	ld b,5	; enemy pointers start 5 bytes into the table.
+	jr _doObjectAnimate
+
+;;
 partAnimate:
-	ld h,d
 	ld l,Part.animCounter
+	ld b,10	; part pointers start 10 bytes into the table.
+
+_doObjectAnimate:
+	ld h,d
 	dec (hl)
 	ret nz
+	ld e,l
+
 	ldh a,(<hRomBank)
 	push af
+
 .if defined(ROM_COMBO)
-	ld a,:partAnimationTable_seasons
+	ld hl,wObjectAnimPointersTable
+	derefHl
 .else
-	ld a,:partAnimationTable
+	ld hl,objectAnimPointersTable
 .endif
+	ld a,b
+	addAToHl
+	push hl
+	inc hl
+	inc hl
+	ldi a,(hl) ; get the bank
 	setrombank
-	ld l,Part.animPointer
-	call _partNextAnimationFrame
+
+	ld a,e
+	add Object.animPointer-Object.animCounter
 	ld l,a
-	pop af
-	setrombank
-	; do this to preserve the af register for code that
-	; cares about the animation state being non-zero
-	ld a,l
-	or a
-	ret
+	ld h,d
+
+	jp _nextAnimationFrame
 
 ;;
+; @param	a	Animation index
+interactionSetAnimation:
+	ld e,Interaction.id
+	ld b,0 ; interaction pointers start 0 bytes into the table
+	jr _setAnimationFrame
+
+;;
+; @param a Animation index
+;
+enemySetAnimation:
+	ld e,Enemy.id
+	ld b,5 ; enemy pointers start 5 bytes into the table
+	jr _setAnimationFrame
+
+;;
+; @param a Animation index
+;
 partSetAnimation:
+	ld e,Part.id
+	ld b,10 ; part pointers start 10 bytes into the table
+
+_setAnimationFrame:
 	add a
 	ld c,a
-	ld b,$00
+
 	ldh a,(<hRomBank)
 	push af
+
 .if defined(ROM_COMBO)
-	ld a,:partAnimationTable_seasons
-	ld hl,partAnimationTable_seasons
-	call wIsSeasons
-	jr c,+
-		ld hl,partAnimationTable_ages
-	+
-.else
-	ld hl,partAnimationTable
-	ld a,:partAnimationTable
-.endif
-	setrombank
-	ld e,Part.id
-	ld a,(de)
-	rst_addDoubleIndex
+	ld hl,wObjectAnimPointersTable
 	derefHl
+.else
+	ld hl,objectAnimPointersTable
+.endif
+	ld a,b
+	addAToHl
+	push hl ; store this for use in _nextAnimationFrame
+	inc hl
+	inc hl
+	ldi a,(hl) ; get the bank
+	setrombank
+
+	derefHl ; get the anim table pointer
+
+	ld a,(de)
+	addDoubleIndex
+	derefHl
+	ld b,$00
 	add hl,bc
 
-	call _partNextAnimationFrame
-	ld l,a
-	pop af
-	setrombank
-	; do this to preserve the af register for code that
-	; cares about the animation state being non-zero
-	ld a,l
-	or a
-	ret
+	ld a,e
+	and $c0
+	add Object.animCounter
+	ld e,a
 
-;;
-; Note: this sets the ROM bank to $11 before returning.
-;
-_partNextAnimationFrame:
+_nextAnimationFrame:
 	derefHl
 
 	; Byte 0: how many frames to hold it (or $ff to loop)
 	ldi a,(hl)
 	cp $ff
 	jr nz,+
-
-	; If $ff, animation loops
-	ld b,a
-	ld c,(hl)
-	add hl,bc
-	ldi a,(hl)
-+
-	ld e,Part.animCounter
+		; If $ff, animation loops
+		ld b,a
+		ld c,(hl)
+		add hl,bc
+		ldi a,(hl)
+	+
 	ld (de),a
 
 	; Byte 1: frame index (store in bc for now)
@@ -10889,12 +10696,15 @@ _partNextAnimationFrame:
 	ld c,a
 	ld b,$00
 
-	; Part.animParameter
+	; animParameter
 	inc e
+	; Byte 2: general-purpose information on animation state? No specific
+	; purpose? Some interactions use this to delete themselves when their
+	; animation finishes.
 	ldi a,(hl)
 	ld (de),a
 
-	; Part.animPointer
+	; animPointer
 	inc e
 	; Save the current position in the animation
 	ld a,l
@@ -10903,30 +10713,42 @@ _partNextAnimationFrame:
 	ld a,h
 	ld (de),a
 
-.if defined(ROM_COMBO)
-	ld hl,partOamDataTable_seasons
-	call wIsSeasons
-	jr c,+
-		ld hl,partOamDataTable_ages
-	+
-.else
-	ld hl,partOamDataTable
-.endif
-	ld e,Part.id
+	pop hl ; get the oam data table pointer
+	derefHl
+	ld a,e
+	and $c0
+	inc a ; Object.id
+	ld e,a
 	ld a,(de)
-	rst_addDoubleIndex
+	addDoubleIndex
 	derefHl
 	add hl,bc
 
 	; Set the address of the oam data
-	ld e,Part.oamDataAddress
+	ld a,e
+	and $c0
+	add Object.oamDataAddress
+	ld e,a
 	ldi a,(hl)
 	ld (de),a
 	inc e
 	ldi a,(hl)
 	and $3f
-	or $40
+
+	; need to set bit 6 for parts and interactions
+	bit 6,e
+	jr z,+
+		or $40
+	+
+
 	ld (de),a
+
+	pop af
+	setrombank
+	; do this to preserve the "a" register for code that
+	; cares about the animation state being non-zero
+	ld a,(de)
+	or a
 	ret
 
 ;;
@@ -10935,13 +10757,9 @@ _partNextAnimationFrame:
 ; @param	bc	Center of the swirl
 ; @param	a	Duration of swirl ($ff and $00 are infinite?)
 createEnergySwirlGoingIn:
-	ld l,a
-	ldh a,(<hRomBank)
-	push af
-	callfrombank0 partCode1.createEnergySwirlGoingIn_body
-	pop af
-	rst_setrombank
-	ret
+	scf
+	ccf
+	jr +
 
 ;;
 ; Creates an energy swirl going away from the given point.
@@ -10949,10 +10767,16 @@ createEnergySwirlGoingIn:
 ; @param	bc	Center of the swirl
 ; @param	a	Duration of swirl ($ff and $00 are infinite?)
 createEnergySwirlGoingOut:
+	scf
++
 	ld l,a
 	ldh a,(<hRomBank)
 	push af
-	callfrombank0 partCode1.createEnergySwirlGoingOut_body
+	ld a,:partCode1.createEnergySwirl_body
+	rst_setrombank
+	ld a,$00
+	adc $00
+	call partCode1.createEnergySwirl_body
 	pop af
 	rst_setrombank
 	ret
@@ -11695,23 +11519,6 @@ itemUpdateAngle:
 	ret
 
 ;;
-; @param[out]	zflag	nz on failure.
-getFreeItemSlot:
-	ldhl FIRST_DYNAMIC_ITEM_INDEX, Item.start
--
-	ld a,(hl)
-	or a
-	ret z
-
-	inc h
-	ld a,h
-	cp LAST_DYNAMIC_ITEM_INDEX+1
-	jr c,-
-
-	or h
-	ret
-
-;;
 introThreadStart:
 	ld hl,wIntro.frameCounter
 	inc (hl)
@@ -11801,36 +11608,6 @@ flashScreen:
 	ld a,b
 	or a
 	ret
-
-;;
-; SpecialObject code for IDs $0f-$12
-specialObjectCode_companionCutscene:
-	ldh a,(<hRomBank)
-	push af
-.if defined(ROM_COMBO)
-	callfrombank0 bank6Ext.specialObjectCode_companionCutscene
-.else
-	callfrombank0 bank6.specialObjectCode_companionCutscene
-.endif
-	pop af
-	rst_setrombank
-	ret
-
-;;
-specialObjectCode_linkInCutscene:
-
-.if defined(ROM_SEASONS) && !defined(ROM_COMBO)
-
-	ldh a,(<hRomBank)
-	push af
-	callfrombank0 bank6.specialObjectCode_linkInCutscene
-	pop af
-	rst_setrombank
-	ret
-
-.else ; ROM_AGES
-	jpab bank6.specialObjectCode_linkInCutscene
-.endif
 
 ;;
 ; Load dungeon layout if currently in a dungeon.
@@ -11933,11 +11710,6 @@ getRoomInDungeon:
 	ret
 
 
-.if defined(ROM_SEASONS) || defined(ROM_COMBO)
-	.include "code/code_3035.s"
-.endif
-
-
 ;;
 getFreeEnemySlot:
 	call getFreeEnemySlot_uncounted
@@ -12001,9 +11773,7 @@ enemyReplaceWithID:
 	ret
 
 
-.if defined(ROM_AGES) && !defined(ROM_COMBO)
-	.include "code/code_3035.s"
-.endif
+.include "code/code_3035.s"
 
 
 ;;
@@ -12152,9 +11922,7 @@ clearStaticObjects:
 ; @param[out]	zflag	Set on success
 findFreeStaticObjectSlot:
 	ld hl,wStaticObjects
-.if defined(ROM_AGES) || defined(ROM_COMBO)
 	ld b,$08
-.endif
 --
 	ld a,(hl)
 	or a
@@ -12163,9 +11931,7 @@ findFreeStaticObjectSlot:
 	ld a,$08
 	add l
 	ld l,a
-.if defined(ROM_AGES) || defined(ROM_COMBO)
 	dec b
-.endif
 	jr nz,--
 
 	or h
@@ -14382,6 +14148,24 @@ checkRoomPackAfterWarp:
 
 .endif
 
+
+;;
+; @param[out]	zflag	nz on failure.
+getFreeItemSlot:
+	ldhl FIRST_DYNAMIC_ITEM_INDEX, Item.start
+-
+	ld a,(hl)
+	or a
+	ret z
+
+	inc h
+	ld a,h
+	cp LAST_DYNAMIC_ITEM_INDEX+1
+	jr c,-
+
+	or h
+	ret
+
 ;;
 getFreeEnemySlot_uncounted:
 	ldhl FIRST_ENEMY_INDEX, Enemy.start
@@ -14817,6 +14601,48 @@ getLinkedHerosCaveSideEntranceRoom:
 .endif
 
 
+.if defined(ROM_COMBO)
+objectAnimPointersTable_ages:
+	.dw interactionOamDataTable_ages
+	.db :interactionAnimationTable_ages
+	.dw interactionAnimationTable_ages
+
+	.dw enemyOamDataTable_ages
+	.db :enemyAnimationTable_ages
+	.dw enemyAnimationTable_ages
+
+	.dw partOamDataTable_ages
+	.db :partAnimationTable_ages
+	.dw partAnimationTable_ages
+
+objectAnimPointersTable_seasons:
+	.dw interactionOamDataTable_seasons
+	.db :interactionAnimationTable_seasons
+	.dw interactionAnimationTable_seasons
+
+	.dw enemyOamDataTable_seasons
+	.db :enemyAnimationTable_seasons
+	.dw enemyAnimationTable_seasons
+
+	.dw partOamDataTable_seasons
+	.db :partAnimationTable_seasons
+	.dw partAnimationTable_seasons
+.else
+objectAnimPointersTable:
+	.dw interactionOamDataTable
+	.db :interactionAnimationTable
+	.dw interactionAnimationTable
+
+	.dw enemyOamDataTable
+	.db :enemyAnimationTable
+	.dw enemyAnimationTable
+
+	.dw partOamDataTable
+	.db :partAnimationTable
+	.dw partAnimationTable
+.endif
+
+
 .if defined(ROM_AGES) || defined(ROM_COMBO)
 
 .MACRO m_ComboInitializeBanksAndTables
@@ -14881,6 +14707,10 @@ setIsSeasons:
 		ldi (hl),a
 		ld a,>hazardCollisionTable_seasons
 		ldi (hl),a
+		ld a,<objectAnimPointersTable_seasons
+		ldi (hl),a
+		ld a,>objectAnimPointersTable_seasons
+		ldi (hl),a
 		jr ++
 	+
 		m_ComboInitializeBanksAndTables	\
@@ -14893,6 +14723,10 @@ setIsSeasons:
 		ld a,<hazardCollisionTable_ages
 		ldi (hl),a
 		ld a,>hazardCollisionTable_ages
+		ldi (hl),a
+		ld a,<objectAnimPointersTable_ages
+		ldi (hl),a
+		ld a,>objectAnimPointersTable_ages
 		ldi (hl),a
 	++
 	pop hl

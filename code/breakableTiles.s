@@ -329,20 +329,20 @@ decideItemDropForBrokenTile:
 	jr nz,+
 		ld (hl),$02 ; [var03]
 	.ifdef MORE_RUPEE_TYPES
-		; 1 in 16 chance of being a 200 rupee drop
-		; 1 in 32 chance of being a 500 rupee drop
-		; 1 in 64 chance of being a 1000 rupee drop
+		; 1 in  16 chance of being a 200 rupee drop
+		; 1 in  64 chance of being a 500 rupee drop
+		; 1 in 128 chance of being a 1000 rupee drop
 		dec l ; [subid]
 		call getRandomNumber
 		cp $10
 		jr nc,++
 			inc (hl)
 		++
-		cp $08
+		cp $04
 		jr nc,++
 			inc (hl)
 		++
-		cp $04
+		cp $02
 		jr nc,++
 			inc (hl)
 		++

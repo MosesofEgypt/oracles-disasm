@@ -74,16 +74,11 @@ m_PartCode $53
 	ret
 
 ;;
-createEnergySwirlGoingOut_body:
-	ld a,$01
-	jr ++
-
-;;
+; @param	a	0 if swirl is going in, 1 if swirl is going out
 ; @param	bc	Center of the swirl
 ; @param	l	Duration of swirl ($ff and $00 are infinite)?
-createEnergySwirlGoingIn_body:
-	xor a
-++
+createEnergySwirl_body:
+	and $01
 	ldh (<hFF8B),a
 	push de
 	ld e,l

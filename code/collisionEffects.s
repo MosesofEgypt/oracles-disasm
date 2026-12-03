@@ -12,6 +12,26 @@ checkEnemyAndPartCollisions:
 	ld (hItemCollisionBomb),a
 .endif
 
+	; ensure shield disabled timer lasts longer
+	; than link's invincibility by a few frames
+	ld hl,wShieldDisabledTimer
+	ld a,(w1Link.invincibilityCounter)
+	bit 7,a
+	jr z,+
+		bit 7,(hl)
+		jr z,+
+			sub $03
+			ld (hl),a
+	+
+
+	; decrement shield disabled timer
+	ld a,(hl)
+	or a
+	jr z,+
+		inc (hl)
+	+
+
+
 	; calculate bounding box for link
 	ld hl,w1Link.collisionRadiusX
 	ld bc,hLinkBoundingBox
@@ -397,10 +417,15 @@ enemyCheckCollisions:
 	cp $0e
 	ret nc
 
+	; check if shield effect is disabled
+	ld a,(wShieldDisabledTimer)
+	or a
+	jr nz,@checkHitLink
+
 	; If the shield is out...
 	ld a,(hTempVal2)
 	or a
-	jp z,@checkHitLink
+	jr z,@checkHitLink
 
 	; Store shield level as collision type
 	ldh (<hFF90),a
@@ -420,10 +445,23 @@ enemyCheckCollisions:
 	call checkObjectsCollidedOptimized
 	ld hl,w1Link
 
-.ifdef ENABLE_RING_REDUX
 	; check link if the object didn't hit the shield
 	jr nc,@checkHitLink
 
+.ifdef ENABLE_PASSIVE_SHIELD
+	; to prevent passive shield blocking enemies just sitting on
+	; top of link, we'll disable the effect till a couple frames
+	; after link's invulnerability from the first block runs out
+
+	ld a,(wUsingShield)
+	bit 7,a
+	jr z,+
+		ld a,$80
+		ld (wShieldDisabledTimer),a
+	+
+.endif
+
+.ifdef ENABLE_RING_REDUX
 	; Don't interact with if invincible
 	ldh a,(<hActiveObjectType)
 	add <Object.invincibilityCounter
@@ -2089,6 +2127,8 @@ isValidTargetForPogo:
 	dbrev %00100100 %10000000 ; 0x30-0x3f
 	dbrev %00000001 %00000001 ; 0x40-0x4f
 	dbrev %10000000 %00000000 ; 0x50-0x5f
+	dbrev %00000000 %00000000 ; 0x60-0x6f
+	dbrev %00000000 %00000000 ; 0x70-0x7f
 .endif
 
 .ifdef BEFUDDLING_INTANGIBILITY
@@ -2142,6 +2182,8 @@ isValidTargetForBefuddling:
 	dbrev %11101101 %01101110 ; 0x30-0x3f
 	dbrev %11010100 %11111101 ; 0x40-0x4f
 	dbrev %11000000 %10000000 ; 0x50-0x5f
+	dbrev %00000000 %00000000 ; 0x60-0x6f
+	dbrev %00000000 %00000000 ; 0x70-0x7f
 	dbrev %00000000 %00000000 ; 0x60-0x6f
 	dbrev %00000000 %00000000 ; 0x70-0x7f
 .endif

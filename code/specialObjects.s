@@ -539,24 +539,34 @@ specialObjectCode_moosh:
 specialObjectCode_maple:
 	jpab bank5Ext.specialObjectCode_maple
 
+specialObjectCode_linkInCutscene:
+	jpab bank6.specialObjectCode_linkInCutscene
+
 .if defined(ROM_COMBO)
-.include "object_code/seasons/specialObjects/subrosiaDanceLink.s"
+	.include "object_code/seasons/specialObjects/subrosiaDanceLink.s"
 
-specialObjectCode_minecart:
-	jpab bank6Ext.specialObjectCode_minecart
+	specialObjectCode_minecart:
+		jpab bank6Ext.specialObjectCode_minecart
 
-specialObjectCode_raft:
-	jpab bank6Ext.specialObjectCode_raft
+	; SpecialObject code for IDs $0f-$12
+	specialObjectCode_companionCutscene:
+		jpab bank6Ext.specialObjectCode_companionCutscene
+
+	specialObjectCode_raft:
+		jpab bank6Ext.specialObjectCode_raft
 
 .else
-specialObjectCode_minecart:
-	; Jump to code in bank 6 to handle it
-	jpab bank6.specialObjectCode_minecart
+	specialObjectCode_minecart:
+		jpab bank6.specialObjectCode_minecart
 
-specialObjectCode_raft:
-.if defined(ROM_AGES)
-	jpab bank6Raft.specialObjectCode_raft
-.else
-	ret
-.endif
+	; SpecialObject code for IDs $0f-$12
+	specialObjectCode_companionCutscene:
+		jpab bank6.specialObjectCode_companionCutscene
+
+	specialObjectCode_raft:
+	.if defined(ROM_AGES)
+		jpab bank6.specialObjectCode_raft
+	.else
+		ret
+	.endif
 .endif

@@ -189,21 +189,23 @@ wDoubleTapTimer:		; $c090
 	; these are changed whenever the combo rom toggles between games.
 	; we cache them here so we don't need to spend ~60 cycles every
 	; time we need to retrieve them(loading from here is only 16).
-	wScriptBank:			; $c091
+	wScriptBank:				; $c091
 		db
-	wScriptHelpBank:		; $c092
+	wScriptHelpBank:			; $c092
 		db
-	wSimpleScriptBank:		; $c093
+	wSimpleScriptBank:			; $c093
 		db
-	wObjectOamTableOffset:	; $c094
+	wObjectOamTableOffset:		; $c094
 		db
-	wHazardCollisionTable:	; $c095
+	wHazardCollisionTable:		; $c095
 		dw
-	wLinkVulnerableCached:	; $c097
+	wObjectAnimPointersTable:	; $c097
+		dw
+	wLinkVulnerableCached:		; $c099
 		; Bit 0: Set if bit 8 calculated
 		; Bit 8: Set to checkLinkVulnerable result
 		db
-	wIsSeasons:					; $c098
+	wIsSeasons:					; $c09a
 		; function to set carry flag if seasons, or clear
 		; it if ages. exists in hram so it can be modified.
 		; will contain a variant of this function:
@@ -212,10 +214,10 @@ wDoubleTapTimer:		; $c090
 		;	ret
 		; the cflag will be cleared if ages and set if seasons
 		dsb $03
-
-	wc09b:					; $c09b
-		dsb	$03	; padding
 .endif
+
+	wShieldDisabledTimer:	; $c09d
+		db
 
 .ifdef ENABLE_RING_REDUX
 wBefuddlingFlickerCounter:
