@@ -187,7 +187,7 @@ m_InteractionCode $14
 
 ;;
 ; Replaces the tile underneath the block with whatever ground tile it should be. This
-; first checks w3RoomLayoutBuffer for what the tile there should be. If that tile is
+; first checks w7RoomLayoutBuffer for what the tile there should be. If that tile is
 ; non-solid, it uses that; otherwise, it uses [var32] as the new tile index.
 ;
 ; @param	c	Position

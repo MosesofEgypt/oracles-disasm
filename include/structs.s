@@ -25,6 +25,24 @@
 .ENDST
 .define DeathRespawnStruct.size $0c
 
+.STRUCT StaticObjectStruct
+	objectType		db ; bit 7: set if object is empty.
+	;                    bits 0-6: see STATIC_OBJECT_TYPE enum
+	roomIndex		db ; room that this object is in
+	id				db ; bit 7: set if object persists across rooms
+	;                    bits 0-6: object type id (i.e. ENEMY_OCTOROK)
+	subid			db
+	yh		db
+	xh		db
+.ENDST
+.define StaticObjectStruct.size 6
+
+.ENUM $03
+	STATIC_OBJECT_TYPE_INTERACTION	db ; $03
+	STATIC_OBJECT_TYPE_ENEMY		db ; $04
+	STATIC_OBJECT_TYPE_PART			db ; $05
+.ENDE
+
 .ENUM $00
 	THREAD_STATE_STOPPED	db ; $00
 	THREAD_STATE_ASLEEP		db ; $01

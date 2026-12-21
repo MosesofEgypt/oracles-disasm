@@ -275,26 +275,28 @@ setPastCliffPalettesToRed:
 
 
 ;;
-func_04_6e9b:
+copyW1RoomLayoutAndCollisionToW2:
 	ld a,$02
 	ldh (R_SVBK),a
 	ld hl,wRoomLayout
 	ld de,w2TmpGfxBuffer
-	ld b,$c0
+	ld b,((LARGE_ROOM_HEIGHT+1)<<4)&$ff
 	call copyMemory
+
 	ld hl,wRoomCollisions
 	ld de,w2TmpGfxBuffer+$100
-	ld b,$c0
+	ld b,((LARGE_ROOM_HEIGHT+1)<<4)&$ff
 	call copyMemory
-	ld hl,w2BgPalettesBuffer
+
+	ld hl,w7RoomLayoutBuffer
 	ld de,w2TmpGfxBuffer+$200
-	ld b,$c0
+	ld b,((LARGE_ROOM_HEIGHT+1)<<4)&$ff
 --
-	ld a,$03
+	ld a,:w7RoomLayoutBuffer
 	ldh (R_SVBK),a
 	ldi a,(hl)
 	ld c,a
-	ld a,$02
+	ld a,:w2TmpGfxBuffer
 	ldh (R_SVBK),a
 	ld a,c
 	ld (de),a
@@ -307,27 +309,29 @@ func_04_6e9b:
 	ret
 
 ;;
-func_04_6ed1:
+copyW2RoomLayoutAndCollisionToW1:
 	ld a,$02
 	ldh (R_SVBK),a
 	ld hl,wRoomLayout
 	ld de,w2TmpGfxBuffer
-	ld b,$c0
+	ld b,((LARGE_ROOM_HEIGHT+1)<<4)&$ff
 	call copyMemoryReverse
+
 	ld hl,wRoomCollisions
 	ld de,w2TmpGfxBuffer+$100
-	ld b,$c0
+	ld b,((LARGE_ROOM_HEIGHT+1)<<4)&$ff
 	call copyMemoryReverse
-	ld hl,w2BgPalettesBuffer
+
+	ld hl,w7RoomLayoutBuffer
 	ld de,w2TmpGfxBuffer+$200
-	ld b,$c0
+	ld b,((LARGE_ROOM_HEIGHT+1)<<4)&$ff
 --
-	ld a,$02
+	ld a,:w2TmpGfxBuffer
 	ldh (R_SVBK),a
 	ld a,(de)
 	inc de
 	ld c,a
-	ld a,$03
+	ld a,:w7RoomLayoutBuffer
 	ldh (R_SVBK),a
 	ld a,c
 	ldi (hl),a
@@ -339,20 +343,20 @@ func_04_6ed1:
 	ret
 
 ;;
-func_04_6f07:
+copyW3TilemapAndAttrsToW6:
 	ld hl,w3VramTiles
-	ld de,w3TileMappingIndices
+	ld de,w6TileBuffer
 	ld bc,$0200
 	call @locFunc
 	ld hl,w3TileMappingIndices
-	ld de,w3Filler2
+	ld de,w6AttributeBuffer
 	ld bc,$0200
 @locFunc:
-	ld a,$03
+	ld a,:w3VramTiles
 	ldh (R_SVBK),a
 	ldi a,(hl)
 	ldh (<hFF8B),a
-	ld a,$06
+	ld a,:w6TileBuffer
 	ldh (R_SVBK),a
 	ldh a,(<hFF8B)
 	ld (de),a
@@ -364,20 +368,20 @@ func_04_6f07:
 	ret
 
 ;;
-func_04_6f31:
+copyW6TilemapAndAttrsToW3:
 	ld hl,w6TileBuffer
-	ld de,w6DragonOnoxTileMap2
+	ld de,w3VramTiles
 	ld bc,$0200
 	call @locFunc
 	ld hl,w6AttributeBuffer
-	ld de,w6TileBuffer
+	ld de,w3TileMappingIndices
 	ld bc,$0200
 @locFunc:
-	ld a,$06
+	ld a,:w6TileBuffer
 	ldh (R_SVBK),a
 	ldi a,(hl)
 	ldh (<hFF8B),a
-	ld a,$03
+	ld a,:w3VramTiles
 	ldh (R_SVBK),a
 	ldh a,(<hFF8B)
 	ld (de),a

@@ -1,12 +1,6 @@
-# If BUILD_VANILLA is true, certain precompressed assets will be used from the
-# "precompressed" folder, and sections will be marked with "FORCE" instead of
-# "FREE" or "SUPERFREE". This is all to make sure the rom builds as an exact
-# copy of the original game.
-#
 # The build folder also changes when this variable changes, to ensure the
 # makefile doesn't get confused due to the different assets being loaded. (Also
 # saves tons of time if you switch between branches a lot.)
-BUILD_VANILLA = false
 
 # ANSI color codes
 BOLD=\033[1;37m
@@ -126,17 +120,8 @@ DEFINES  = $(ORACLE_EXTRA_DEFINES) # Can specify this on commandline
 DEFINES += $(ORACLE_REDUX_DEFINES)
 CFLAGS =
 
-ifeq ($(BUILD_VANILLA), true)
-	DEFINES += -D BUILD_VANILLA
-endif
-
-ifeq ($(BUILD_VANILLA), true)
-	AGES_BUILD_DIR = build_ages_v
-	SEASONS_BUILD_DIR = build_seasons_v
-else
-	AGES_BUILD_DIR = build_ages_h
-	SEASONS_BUILD_DIR = build_seasons_h
-endif
+AGES_BUILD_DIR = build_ages_h
+SEASONS_BUILD_DIR = build_seasons_h
 
 ifdef FORCE_SECTIONS
 	DEFINES += -D FORCE_SECTIONS
@@ -175,7 +160,6 @@ CFLAGS += $(DEFINES)
 # Locations for gfx files: uncompressible, compressible, and precompressed
 GFX_UNCMP_DIR = 'gfx'
 GFX_CMP_DIR = 'gfx_compressible'
-GFX_PRECMP_DIR = 'precompressed/gfx_compressible'
 
 
 OBJS = $(BUILD_DIR)/$(GAME).o $(BUILD_DIR)/audio.o $(BUILD_DIR)/gfxdata.o $(BUILD_DIR)/textAndRoomData.o
@@ -194,7 +178,6 @@ UNCMP_GFX_FILES  = $(shell find $(GFX_UNCMP_DIR)/common $(GFX_UNCMP_DIR)/$(GAME)
                      -name '*.bin' -or -name '*.png')
 CMP_GFX_FILES    = $(shell find $(GFX_CMP_DIR)/common $(GFX_CMP_DIR)/$(GAME) \
                      -name '*.bin' -or -name '*.png')
-PRECMP_GFX_FILES = $(shell find $(GFX_PRECMP_DIR)/common $(GFX_PRECMP_DIR)/$(GAME) -name '*.cmp')
 
 ifdef ENABLE_RING_REDUX
 # overriding ring gfx
@@ -280,19 +263,11 @@ GFX_DATA_FILES  = $(shell find data/ -name 'expandedTilesets.s' \
 COMMON_INCLUDE_FILES = $(shell find constants/ include/ -name '*.s' | grep -v '/$(OTHERGAME)/')
 COMMON_REBUILD_TRIGGERS = $(REDUX_CFG_FILES) Makefile
 
-
-ifneq ($(BUILD_VANILLA),true)
-
 OPTIMIZE := -o
-
-endif
 
 
 $(GAME).gbc: $(OBJS) $(BUILD_DIR)/linkfile
 	$(LD) -S $(BUILD_DIR)/linkfile $@
-ifeq ($(BUILD_VANILLA),true)
-	@-tools/build/verify-checksum.sh $(GAME)
-endif
 	@echo -e "$(BOLD)Built $(GAME_COLOR)$@$(NC)."
 
 $(BUILD_DIR)/linkfile: linkfile_$(GAME)
@@ -381,45 +356,11 @@ $(foreach filename,$(BIN_GFX_FILES),  $(eval $(call define_copy_gfx_rules,$(file
 $(foreach filename,$(PNG_GFX_FILES),  $(eval $(call define_png_gfx_rules,$(filename))))
 $(foreach filename,$(UNCMP_GFX_FILES),$(eval $(call define_uncmp_gfx_rules,$(filename))))
 
-ifeq ($(BUILD_VANILLA),true)
-
-# Copy precompressed gfx files to $(BUILD_DIR)/gfx
-$(foreach filename,$(PRECMP_GFX_FILES),$(eval $(call define_copy_gfx_rules,$(filename))))
-
-else
-
 # Define rules for compression of these files
 $(foreach filename,$(CMP_GFX_FILES),$(eval $(call define_cmp_gfx_rules,$(filename))))
-
-endif
-
 $(foreach filename,$(GFXFILES),$(eval $(call define_hash_gfx_rules,$(filename))))
 
 # ================================================================================
-
-
-ifeq ($(BUILD_VANILLA),true)
-
-$(BUILD_DIR)/tileset_layouts/%.bin: precompressed/tileset_layouts/$(GAME)/%.bin | $(BUILD_DIR)/tileset_layouts
-	@echo "Copying $< to $@..."
-	@cp $< $@
-$(BUILD_DIR)/tileset_layouts/%.cmp: precompressed/tileset_layouts/$(GAME)/%.cmp | $(BUILD_DIR)/tileset_layouts
-	@echo "Copying $< to $@..."
-	@cp $< $@
-
-$(BUILD_DIR)/rooms/room%.cmp: precompressed/rooms/$(GAME)/room%.cmp | $(BUILD_DIR)/rooms
-	@echo "Copying $< to $@..."
-	@cp $< $@
-
-$(BUILD_DIR)/textData.s: precompressed/text/$(GAME)/textData.s | $(BUILD_DIR)
-	@echo "Copying $< to $@..."
-	@cp $< $@
-
-$(BUILD_DIR)/textDefines.s: precompressed/text/$(GAME)/textDefines.s | $(BUILD_DIR)
-	@echo "Copying $< to $@..."
-	@cp $< $@
-
-else
 
 # HACK-BASE: Not compressing large rooms at all anymore. Using the pre-built dictionary could cause
 # problems down the line, and regenerating it on each build would be kind of costly, so we're just
@@ -448,8 +389,6 @@ $(BUILD_DIR)/textData.s: $(BUILD_DIR)/textLayered.yaml text/$(GAME)/dict.yaml to
 	@$(PYTHON) tools/build/parseText.py text/$(GAME)/dict.yaml $< $@ $$(($(TEXT_INSERT_ADDRESS)))
 
 $(BUILD_DIR)/textDefines.s: $(BUILD_DIR)/textData.s
-
-endif
 
 
 $(BUILD_DIR)/gfx: | $(BUILD_DIR)

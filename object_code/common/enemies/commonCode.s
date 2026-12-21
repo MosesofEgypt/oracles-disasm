@@ -428,7 +428,7 @@ ecom_applyGivenVelocityGivenAdjacentWalls:
 
 @updateX:
 	ld e,Enemy.x
-	ld l,<wTmpcfc0+2
+	ld l,<wTmpcec0+2
 	ldh a,(<hFF8B)
 	and $03
 	jr nz,@checkSlideX

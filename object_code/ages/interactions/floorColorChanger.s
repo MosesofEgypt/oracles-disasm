@@ -148,7 +148,7 @@ m_InteractionCode $22
 
 @notColoredFloor:
 	; If it's not a colored floor, we should at least change the tile "underneath" it
-	; in w3RoomLayoutBuffer, in case it's pushable or something.
+	; in w7RoomLayoutBuffer, in case it's pushable or something.
 	ld e,Interaction.var03
 	ld a,(de)
 	ld b,a

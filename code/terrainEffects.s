@@ -291,7 +291,7 @@ calculateRoomHasTerrainEffectTiles:
 			++
 			inc bc
 			ld a,c
-			cp <wRoomLayout+$b0
+			cp LARGE_ROOM_HEIGHT<<4
 			jr c,--
 
 		ldi a,(hl)

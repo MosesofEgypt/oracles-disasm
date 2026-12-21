@@ -216,41 +216,59 @@ wDoubleTapTimer:		; $c090
 		dsb $03
 .endif
 
-	wShieldDisabledTimer:	; $c09d
-		db
+wShieldDisabledTimer:	; $c09d
+	db
 
 .ifdef ENABLE_RING_REDUX
-wBefuddlingFlickerCounter:
-	db
+	wBefuddlingFlickerCounter:	; $c09e
+		db
 .endif
 
 .ifdef ULTRAWIDE_INVENTORY_SPRITES
-	wRightItemTileIndex:
+	wRightItemTileIndex:	; $c09f
 		db
 .endif
 
 .ENDS
 
 
+.RAMSECTION Wram0_c0a0
+.union
+wTmpcec0: ; $c0a0
+	dsb $20
+
+.nextu
+	; Data at $c0a0-$c0bf has several different uses depending on context.
+	; Aside from the uses listed below, it's also used for:
+	; * Functions which apply an object's speed ($cec0-$cec3)
+	; * Checking enough torches are lit to open a door ($cec0 only)
+	; * Unpacking secrets
+	wEnemyPlacement: instanceof EnemyPlacementStruct
+
+.nextu
+	wSecretBuffer:
+		.db
+
+	wSecretBufferHeader: instanceof SecretHeaderStruct
+	.union
+		wSecretGameTransferData: instanceof SecretGameTransferDataStruct
+	.nextu
+		wSecretRingData: instanceof SecretRingDataStruct
+	.nextu
+		wSecretOtherData: instanceof SecretOtherDataStruct
+	.endu
+
+.endu
+
+.ENDS
+
 ; TODO: Make this a ramsection. Currently it creates annoying warnings when made a ramsection due to
 ; some strange arithmetic done between slots; the warning needs to be muted in wla-dx.
-;.RAMSECTION Wram0_c0a0
-.ENUM $c0a0
+;.RAMSECTION Wram0_c0c0
+.ENUM $c0c0
 
-wMusicQueue: ; $c0a0
+wMusicQueue: ; $c0c0
 	dsb $10
-
-.if defined(ROM_COMBO)
-	c0b0:						; $c0b0
-		dsb $10
-	wGrabbableObjectBuffer:		; $c0c0
-		dsb $10
-	wGrabbableObjectBufferEnd:	; $c0d0
-		.db
-.else
-	c0b0:						; $c0b0
-		dsb $20
-.endif
 
 wThreadStatesStart: ; $c0d0
 ; $20 byte buffer (with a few 2-byte gaps)
@@ -339,6 +357,9 @@ wVBlankFunctionQueue: ; $c400
 	; Byte 6: dst end addr low
 	; Byte 7: (copy length)/$10 - 1
 	dsb $80
+
+wVBlankFunctionQueueEnd: ; $c480
+	.db
 
 wKeysPressedLastFrame: ; $c480
 	db
@@ -455,7 +476,21 @@ wRumbleSettings: ; $c4bc
 	db
 .endif
 
-; $c4bd-$c4bf unused?
+.ifdef CONTEXT_SENSITIVE_AUTO_EQUIP
+wAutoEquipInvSlot: ; $c4bd
+	; low byte of the inventory slot the context-sensitive item was pulled
+	; from when equipped, and the previously equipped item was put into
+	db
+
+wAutoEquipSubtypeInfo: ; $c4be
+	; Bits 0-1: Previously equipped song (0 == unset)
+	; Bits 2-3: Unused
+	; Bit    4: Set if pushing animation currently being performed
+	; Bits 5-7: Previously equipped satchel seeds +1 (0 == unset)
+	db
+.endif
+
+; $c4bf unused?
 
 .ENDS
 
@@ -484,57 +519,47 @@ wObjectsToDraw: ; $c500
 ; Must be aligned to $100 bytes.
 	dsb $80
 
-wOptimizeScreenWaveEffect: ; $c580
-	; If 0, the regular behavior of setting an interrupt each line will be
-	; used when applying the screen wave raster effect.
-	; If 1, the interrupt will only be set on the next line with a different
-	; value for the wave offset.
-	; For effects with repeated wave offsets, setting this to 1 can greatly
-	; improve framerate. Set to 0 otherwise, as the optimization will waste
-	; CPU cycles trying to determine if the offset is repeated
+wAnimationState: ; $c580
+; Bits 0-3 determine whether to use animation data 1-4
+; When bit 7 is set, all animations are forced to be updated regardless of
+; counters.
+; Bit 6 also does something
 	db
 
-wEquippedItemOamTail:
-	; end of the OAM for just the hud gfx
+wAnimationCounter1: ; $c581
 	db
-
-wEquippedIconGfxExtToUse:
+wAnimationPointer1: ; $c582
+	dw
+wAnimationCounter2: ; $c584
 	db
-
-.ifdef ENABLE_MULTI_RING
-wEquippedRingFlags: ; $c581-$c588
-	; NOTE: THIS MUST NOT SPAN ACROSS DIFFERENT 256 BYTE CHUNKS
-	; one bit for each ring to indicate if it's equipped this frame or not
-	dsb $08
-
-wRingComboCacheFlags: ; $c589
-	; one bit for each cachable combo to indicate if it's active or not
+wAnimationPointer2: ; $c585
+	dw
+wAnimationCounter3: ; $c587
 	db
-.endif
+wAnimationPointer3: ; $c588
+	dw
+wAnimationCounter4: ; $c58a
+	db
+wAnimationPointer4: ; $c58b
+	dw
 
 .ifdef ENABLE_RING_REDUX
-wLinkOrigOamPalette:
+wLinkOrigOamPalette: ; $c58d
 	db
 
-wRingColorPaletteA:
+wRingColorPaletteA: ; $c58e
 	; first color palette to toggle between
 	db
 
-wRingColorPaletteB:
+wRingColorPaletteB: ; $c58f
 	; second color palette to toggle between
 	db
 
-wColorRingFlags:
+wColorRingFlags: ; $c590
 	; the wEquippedRingFlags from the previous frame for the color rings
 	db
 
-wDmgRingEquippedPreviousFrame:
-	db
-
-wSwordDamageCached:
-	db
-
-wBefuddlingRingFlags:
+wBefuddlingRingFlags: ; $c591
 	; Bit 0:    Set if befuddling is disabled
 	;           Occurs link attacks an enemy and doesn't kill it.
 	; Bits 1-6: Unused
@@ -542,23 +567,34 @@ wBefuddlingRingFlags:
 	db
 .endif
 
+.ifdef ENABLE_MULTI_RING
+wEquippedRingFlags: ; $c592-$c599
+	; NOTE: THIS MUST NOT SPAN ACROSS DIFFERENT 256 BYTE CHUNKS
+	; one bit for each ring to indicate if it's equipped this frame or not
+	dsb $08
+
+wRingComboCacheFlags: ; $c59a
+	; one bit for each cachable combo to indicate if it's active or not
+	db
+.endif
+
 .ifdef ENABLE_NEW_GAME_PLUS
-wNgpEnemiesUpgradedThisRoom:
+wNgpEnemiesUpgradedThisRoom: ; $c59b
 	; tracks how many enemies have been upgraded in tier this room
 	; high nibble tracks strong upgrades
 	; low nibble tracks weak upgrades
 	db
 
-wNgpUncappedUpgradesThisRoom:
+wNgpUncappedUpgradesThisRoom: ; $c59c
 	; tracks how many parts and respawning enemies have been upgraded in tier this room
 	; high nibble tracks projectile upgrades
 	; low nibble tracks enemy upgrades
 	db
 
-wRingsDisabledCounter:
+wRingsDisabledCounter: ; $c59d
 	db
 
-wLinkPoisonCounter:
+wLinkPoisonCounter: ; $c59e
 	; Bits 0-4: Number of poison ticks(~1sec each) remaining in the timer
 	;           Additional hits add to timer till it caps at 31
 	; Bit    5: Health poisoned(lose 1/4 heart each tick)
@@ -567,29 +603,27 @@ wLinkPoisonCounter:
 	db
 .endif
 
-.ifdef CONTEXT_SENSITIVE_AUTO_EQUIP
-wAutoEquipInvSlot:
-	; low byte of the inventory slot the context-sensitive item was pulled
-	; from when equipped, and the previously equipped item was put into
-	db
-
-wAutoEquipSubtypeInfo:
-	; Bits 0-1: Previously equipped song (0 == unset)
-	; Bits 2-3: Unused
-	; Bit    4: Set if pushing animation currently being performed
-	; Bits 5-7: Previously equipped satchel seeds +1 (0 == unset)
-	db
-.endif
-
 .ifdef ENABLE_SETTINGS_MENU
-wDungeonIndexPreviousFrame:
+wDungeonIndexPreviousFrame: ; $c59f
 	; Indicates which dungeon index link was in during the previous frame.
 	; Used to determine if the game should be autosaved when it changes.
 	db
 .endif
 
-; $c580-$c5af unused? (unless using ENABLE_MULTI_RING or
-;                      ENABLE_RING_REDUX or ENABLE_NEW_GAME_PLUS)
+wGrabbableObjectBuffer:		; $c5a0
+	; $10 bytes (8 objects)
+	; List of pick-upable items. Used by shops, cane of somaria block.
+	; Each 2 bytes is a little-endian pointer to an object.
+	;
+	; When an object is grabbed:
+	; * state = 2
+	; * substate = 0
+	; * enabled |= 2 (allows it to persist across screens)
+	;
+	; substate is set to 2 when the object is thrown / released?
+	dsb $10
+wGrabbableObjectBufferEnd:	; $c5b0
+	.db
 
 .ENDS
 
@@ -1912,139 +1946,224 @@ wMenuDisabled: ; $cc02
 wCutsceneState: ; $cc03
 	db
 
-wCutsceneTrigger: ; $cc04/$cc04
+wCutsceneTrigger: ; $cc04
 ; Gets copied to wCutsceneIndex. So, writing a value here triggers a cutscene.
 ; (See constants/common/cutsceneIndices.s)
 	db
 
-.ifndef ROM_COMBO
-.ifdef ROM_AGES
-wcc05: ; $cc05
-; bit 0: if unset, prevents the room's object data from loading
-; bit 1: if unset, prevents object pointers from loading (enemies & item drops)
-; bit 2: if unset, prevents remembered Companions from loading
-; bit 3: if unset, prevents Maple from loading
-	db
-.endif
-.endif
-
-wLoadedObjectGfxIndex: ; $cc06/$cc05
+wLoadedObjectGfxIndex: ; $cc05
 ; An index for wLoadedObjectGfx. Keeps track of where to add the next thing to be
 ; loaded?
 	db
 
-wcc07: ; $cc07/$cc06
+wcc07: ; $cc06
 	db
 
-wLoadedObjectGfx: ; $cc08/$cc07
+wLoadedObjectGfx: ; $cc07
 ; This is a data structure related to used sprites. Each entry is 2 bytes, and
 ; corresponds to an object gfx header loaded into vram at its corresponding position.
 ; Eg. Entry $cc08/09 is loaded at VRAM_TILEDATA_0, $cc0a/0b is loaded at VRAM_TILEDATA_0+$200.
 ; Byte 0 is the index of the object gfx header (see objectGfxHeaders.s).
 ; Byte 1 is whether these graphics are currently in use?
 	dsb $10
-wLoadedObjectGfxEnd: ; $cc18/$cc17
+wLoadedObjectGfxEnd: ; $cc17
 	.db
 
-wLoadedTreeGfxIndex: ; $cc18/$cc17
+wLoadedTreeGfxIndex: ; $cc17
 ; This (along with wLoadedTreeGfxActive) is the same structure as the above buffer, but
 ; only for trees.
 	db
-wLoadedTreeGfxActive: ; $cc19/$cc18
+wLoadedTreeGfxActive: ; $cc18
 	db
 
-wcc1a: ; $cc1a
+wcc1a: ; $cc19
 	db
 
 ; These are uncompressed gfx header indices.
 ; They're used for loading graphics for certain items (sword, cane, switch hook,
 ; boomerang... not bombs, seeds).
-wLoadedItemGraphic1: ; $cc1b/$cc1a
+wLoadedItemGraphic1: ; $cc1a
 	db
-wLoadedItemGraphic2: ; $cc1c/$cc1b
+wLoadedItemGraphic2: ; $cc1b
 	db
 
-.if defined(ROM_COMBO)
-.union
+.union ; $cc1c
 	; seasons variables
 	wcc1e:
 		db
 .nextu
 	; ages variables
 	wcc05:
+	; bit 0: if unset, prevents the room's object data from loading
+	; bit 1: if unset, prevents object pointers from loading (enemies & item drops)
+	; bit 2: if unset, prevents remembered Companions from loading
+	; bit 3: if unset, prevents Maple from loading
 		db
 .endu
-.elif defined(ROM_SEASONS)
-wcc1e: ; -/$cc1e
-	db
-.endif
+
+wcc1d: ; $cc1d
+	db	; unused
 
 ; NOTE: these are not capped at 1 byte length.
 ;       need to determine how many are actually used
-wEnemyIDToLoadExtraGfx: ; $cc1d/$cc1c
+wEnemyIDToLoadExtraGfx: ; $cc1e
 ; An enemy can write its ID byte here to request that "extra graphics" get loaded for it.
 ; It will continue loading subsequent object gfx headers until the "stop" bit is encountered.
 ; Can't use this at the same time as "wInteractionIDToLoadExtraGraphics"?
 	db
-wInteractionIDToLoadExtraGfx: ; $cc1e/$cc1d
+wInteractionIDToLoadExtraGfx: ; $cc1f
 ; Same as above, but for interactions.
 	db
 
 .ENDS
 
 
-; This section is at a different location depending on the game.
-; Ages: Starts at $cc1f. Appended to "Wram0_cc00" section just above
-; Seasons: Starts at $cc3b. Appended to "Wram0_FloatingSection2" section.
-;          (Addrs $cc1f-$cc3a are used but defined later, in the aforementioned section.)
+.RAMSECTION Wram0_cc20
 
-.RAMSECTION Wram0_FloatingSection1
+wEnemiesKilledList: ; $cc20
+; This remembers the enemies that have been killed in the last 8 visited rooms.
+; 8 groups of 2 bytes:
+;   b0: room index
+;   b1: bitset of enemies killed (copied to wKilledEnemiesBitset when screen is loaded)
+	dsb $10
 
-wcc1f: ; $cc1f/$cc3b
+wEnemiesKilledListTail: ; $cc30
+; This is the first available unused position in wEnemiesKilledList.
+	db
+
+wNumEnemies: ; $cc31
+; Number of enemies on the screen. When this reaches 0, certain events trigger. Not all
+; enemies count for this.
+	db
+
+wToggleBlocksState: ; $cc32
+; State of the blocks that are toggled by the orbs.
+; Persists between rooms within a dungeon.
+	db
+
+wSwitchState: ; $cc33
+; Each bit keeps track of whether a certain switch has been hit.
+; Persists between rooms within a dungeon.
+	db
+
+wSpinnerState: ; $cc34
+; Used by INTERAC_SPINNER.
+; Each bit holds the state of one spinner (0 for blue, 1 for red).
+; Persists between rooms within a dungeon.
+	db
+
+wLinkDeathTrigger: ; $cc35
+; Write anything here to make link die
+	db
+wGameOverScreenTrigger: ; $cc36
+; Write anything here to open the Game Over screen
+	db
+
+wcdd7: ; $cc37
+	db
+wDimitriHitNpc: ; $cc38
+; Nonzero if Dimitri hits an npc while being thrown.
+	db
+wcdd9: ; $cc39
+	db
+
+wIsMaplePresent: ; $cc3a
+; Nonzero while maple is on the screen.
+	db
+
+.union
+	; seasons variables
+	ws_cc39: ; $cc3b
+		; Maku tree stage (largely depends on # of essences)
+		db
+	ws_cc3d: ; $cc3d
+		dsb 9; unused
+.nextu
+	; ages variables
+	wcddb:
+		; Scratch variable for scripts?
+		db
+	wLinkTimeWarpTile:
+		; This is set to Link's position (plus 1 so 0 is a special value) when he goes through time.
+		; When set, breakable tiles like bushes will be deleted so that Link doesn't get caught in
+		; an infinite time loop.
+		; When set, there will NOT be a time portal created where Link warps in. So, this is set
+		; in the following situations:
+		; - Tune of Echoes warp is entered
+		; - A temporary warp created by the Tune of Current/Ages is entered
+		; - Link is forced back when he attempts to warp into a wall or something
+		; It is NOT set when he plays the Tune of Currents/Ages.
+		db
+	wcddd:
+		db
+	wSentBackByStrangeForce:
+		; When set to $01, Link gets "sent back by a strange force" during a time warp.
+		db
+	wcddf:
+		; Position value, similar to wLinkTimeWarpTile?
+		db
+	wcde0:
+		; Nonzero while a timewarp is active?
+		db
+	wPirateShipChangedTile:
+		; The pirate ship's YX value is written here when it changes tiles (when its X and
+		; Y position values are each centered on a tile).
+		db
+	wMamamuDogLocation:
+		; Number from 0-3 for one of 4 possible screens.
+		db
+	wcde3:
+		; Ages' version of Seasons' wcc1f. In both games, this is used solely as temporary
+		; storage for Link's equipped items during the credits cutscene (state 0). The items
+		; are given back to Link during credits cutscene state 3
+		dw
+.endu
+
+wcc1f: ; $cc45
 ; Used in Seasons during a cutscene?
 	dw
 
 ; Point to respawn after falling in hole or w/e
-wLinkLocalRespawnY: ; $cc21/$cc3d
+wLinkLocalRespawnY: ; $cc47
 	db
-wLinkLocalRespawnX: ; $cc22/$cc3e
+wLinkLocalRespawnX: ; $cc48
 	db
-wLinkLocalRespawnDir: ; $cc23/$cc3f
+wLinkLocalRespawnDir: ; $cc49
 	db
 
 
 ; These variables remember the location of your last mounted companion
 ; (ricky/dimitri/moosh or the raft; they overwrite each other)
-wRememberedCompanionId: ; $cc24/$cc40
+wRememberedCompanionId: ; $cc4a
 	db
-wRememberedCompanionGroup: ; $cc25
+wRememberedCompanionGroup: ; $cc4b
 	db
-wRememberedCompanionRoom: ; $cc26
+wRememberedCompanionRoom: ; $cc4c
 	db
-wRememberedCompanionY: ; $cc27/$cc43
+wRememberedCompanionY: ; $cc4d
 	db
-wRememberedCompanionX: ; $cc28/$cc44
+wRememberedCompanionX: ; $cc4e
 	db
 
 
 ; Dunno what the distinction is between these and wKeysPressed, wKeysJustPressed?
-wGameKeysPressed: ; $cc29/$cc45
+wGameKeysPressed: ; $cc4f
 	db
-wGameKeysJustPressed: ; $cc2a/$cc46
+wGameKeysJustPressed: ; $cc50
 	db
 
-wLinkAngle: ; $cc2b/$cc47
+wLinkAngle: ; $cc51
 ; Same as w1Link.angle? Set to $FF when not moving. Should always be a multiple of
 ; 4 (since d-pad input doesn't allow more fine-grained angles)
 ; This may correspond more to the direction button input than to the Link object in
 ; particular.
 	db
 
-wLinkObjectIndex: ; $cc2c/$cc48/$cc51
+wLinkObjectIndex: ; $cc52
 ; Usually $d0; set to $d1 while riding an animal, minecart
 	db
 
-wActiveGroup: ; $cc2d/$cc49
+wActiveGroup: ; $cc53
 ; Ages:
 ;   Groups 0-5 are the normal groups.
 ;   6-7 are the same as 4-5, except they are considered sidescrolling rooms.
@@ -2057,18 +2176,18 @@ wActiveGroup: ; $cc2d/$cc49
 ;   6-7: Dungeons in sidescrolling mode?
 	db
 
-wRoomIsLarge: ; $cc2e/$cc4a
+wRoomIsLarge: ; $cc54
 ; $00 for normal-size rooms, $01 for large rooms
 	db
 
-wLoadingRoom: ; $cc2f/$cc4b
+wLoadingRoom: ; $cc55
 	db
-wActiveRoom: ; $cc30/$cc4c
+wActiveRoom: ; $cc56
 	db
-wRoomPack: ; $cc31/$cc4d
+wRoomPack: ; $cc57
 	db
 
-wRoomStateModifier: ; $cc32/$cc4e
+wRoomStateModifier: ; $cc58
 ; In Seasons: This is the current season. Value from 00-03 (see constants/seasons/seasons.s).
 ;
 ; In Ages, this can have values from 00-02: incremented by 1 when underwater, and when map flag 0 is
@@ -2077,7 +2196,7 @@ wRoomStateModifier: ; $cc32/$cc4e
 ; In either game, objects can be conditionally enabled depending on the value of this variable.
 	db
 
-wActiveCollisions: ; $cc33/$cc4f
+wActiveCollisions: ; $cc59
 ; wActiveCollisions should be a value from 0-5.
 ;
 ; Ages values:
@@ -2087,101 +2206,101 @@ wActiveCollisions: ; $cc33/$cc4f
 ; 0: overworld, 1: subrosia, 2: maku tree, 3: indoors, 4: dungeons, 5: sidescrolling
 	db
 
-wTilesetFlags: ; $cc34/$cc50
+wTilesetFlags: ; $cc5a
 ; See constants/common/tilesetFlags.s.
 	db
 
-wActiveMusic: ; $cc35/$cc51
+wActiveMusic: ; $cc5b
 ; Don't know what the distinction for the 2 activeMusic's is
 	db
 
-wGrassAnimationModifier: ; $cc36/$cc52
+wGrassAnimationModifier: ; $cc5c
 ; Change the color of the animation when objects walk in the grass. Unused in
 ; ages - it's meant to match the season.
 ; Valid values: $00 (green), $09 (blue), $1b (orange)
 	db
 
-wEyePuzzleTransitionCounter: ; $cc37/$cc53
+wEyePuzzleTransitionCounter: ; $cc5d
 ; Used by the eye statue puzzle before the ganon/twinrova fight.
 ; Shares memory with wLostWoodsTransitionCounter1 below.
 	.db
 
-wLostWoodsTransitionCounter1: ; $cc37/$cc53
+wLostWoodsTransitionCounter1: ; $cc5d
 ; Used for the screen transition leading north (to d6) in lost woods.
 	db
 
-wLostWoodsTransitionCounter2: ; $cc38/$cc54
+wLostWoodsTransitionCounter2: ; $cc5e
 ; Used for the screen transition leading west (to sword upgrade) in lost woods.
 	db
 
-wDungeonIndex: ; $cc39/$cc55
+wDungeonIndex: ; $cc5f
 ; FF for overworld, other for mapped areas
 	db
 
-wDungeonMapPosition: ; $cc3a/$cc56
+wDungeonMapPosition: ; $cc60
 ; Index on map for mapped areas (dungeons)
 	db
-wDungeonFloor: ; $cc3b/$cc57
+wDungeonFloor: ; $cc61
 ; Index for w2DungeonLayout, possibly used for floors?
 	db
 
-wDungeonRoomProperties: ; $cc3c/$cc58
+wDungeonRoomProperties: ; $cc62
 	db
 
 
-wDungeonMapData: ; $cc3d
+wDungeonMapData: ; $cc63
 ; 8 bytes of dungeonData copied to here
 	.db
 
-wDungeonFlagsAddressH: ; $cc3d/$cc59
+wDungeonFlagsAddressH: ; $cc63
 ; The high byte of the dungeon flags (wGroup4RoomFlags/wGroup5RoomFlags)
 	db
-wDungeonWallmasterDestRoom: ; $cc3e
+wDungeonWallmasterDestRoom: ; $cc64
 ; Warp destination index to use when a wallmaster grabs you
 	db
-wDungeonFirstLayout: ; $cc3f
+wDungeonFirstLayout: ; $cc65
 ; Index of dungeon layout data for first floor
 	db
-wDungeonNumFloors: ; $cc40
+wDungeonNumFloors: ; $cc66
 	db
-wDungeonMapBaseFloor: ; $cc41
+wDungeonMapBaseFloor: ; $cc67
 ; Determines what the map will call the bottom floor (0 for "B3")
 	db
-wMapFloorsUnlockedWithCompass: ; $cc42
+wMapFloorsUnlockedWithCompass: ; $cc68
 ; Bitset of floors that are unlocked on the map with the compass
 	db
-wDungeonData6: ; $cc43
+wDungeonData6: ; $cc69
 	db
-wDungeonData7: ; $cc44
-	db
-
-
-wLoadingRoomPack: ; $cc45/$cc61/$cc6a
-	db
-
-wActiveMusic2: ; $cc46/$cc62
+wDungeonData7: ; $cc6a
 	db
 
 
-wWarpDestVariables: ; $cc47/$cc63
+wLoadingRoomPack: ; $cc6b
+	db
+
+wActiveMusic2: ; $cc6c
+	db
+
+
+wWarpDestVariables: ; $cc6d
 	.db
 
-wWarpDestGroup: ; $cc47/$cc63
+wWarpDestGroup: ; $cc6d
 ; Group to warp to. If bit 7 is set, you warp directly to "wWarpDestGroup"/"wWarpDestRoom". If it is
 ; not set, then "wWarpDestRoom" is actually interpreted as an index for "warpDestTable"; the actual
 ; room value is written there shortly afterward.
 	db
-wWarpDestRoom: ; $cc48/$cc64
+wWarpDestRoom: ; $cc6e
 ; This first holds the warp destination index, then (later) the room index.
 	db
-wWarpTransition: ; $cc49/$cc65
+wWarpTransition: ; $cc6f
 ; Bits 0-3 are the half-byte given in WarpDest or StandardWarp macros. See "constants/common/transitions.s".
 ; Bit 6 determines link's direction for screen-edge warps (0 for up, 1 for down)?
 ; Bit 7 set if this is the "destination" part of the warp?
 	db
-wWarpDestPos: ; $cc4a/$cc66
+wWarpDestPos: ; $cc70
 	db
-wWarpTransition2: ; $cc4b/$cc67
+wWarpTransition2: ; $cc71
 ; wWarpTransition2 is set by code.
 ; Values for wWarpTransition2:
 ;   00: none
@@ -2191,27 +2310,22 @@ wWarpTransition2: ; $cc4b/$cc67
 ; Bit 7 set for fadeout: fades out with delay
 	db
 
-wWarpDestVariablesEnd: ; $cc4c/$cc68
+wWarpDestVariablesEnd: ; $cc72
 	.db
 
-wcc4c: ; $cc4c/$cc68/$cc71
+wcc4c: ; $cc72
 	db
 
-.if defined(ROM_COMBO)
-wSeedTreeRefilledBitset: ; $cc4d/$cc69
+wSeedTreeRefilledBitset: ; $cc73
 	dsb $02
-.else
-wSeedTreeRefilledBitset:
-	dsb NUM_SEED_TREES/8
-.endif
 
-wLinkForceState: ; $cc4f/$cc6a
+wLinkForceState: ; $cc75
 ; When this is nonzero, Link's state (w1Link.state) is changed to this value.  Write $0b
 ; here (LINK_STATE_FORCE_MOVEMENT) to force him to move in a particular direction for
 ; [wLinkStateParameter] frames.
 	db
 
-wcc50: ; $cc50/$cc6b
+wcc50: ; $cc76
 ;  LINK_STATE_04: bits 0-3: Link's animation (0 for LINK_ANIM_MODE_GETITEM1HAND;
 ;                                             1 for LINK_ANIM_MODE_GETITEM2HAND)
 ;                 bit 7: if set, don't revert to normal state even when wDisabledObjects
@@ -2223,7 +2337,7 @@ wcc50: ; $cc50/$cc6b
 ;  LINK_STATE_WARPING: ???
 	db
 
-wLinkStateParameter: ; $cc51/$cc6c
+wLinkStateParameter: ; $cc77
 ; Link's various states use this differently:
 ; $0a (LINK_STATE_WARPING): If bit 4 is set, the room Link warps to will not be marked as
 ;   "visited" (at least, for time-warp transitions).
@@ -2233,34 +2347,34 @@ wLinkStateParameter: ; $cc51/$cc6c
 ; This can be used for various other purposes depending on the state, though.
 	db
 
-wcc52: ; $cc52/$cc6d
+wcc52: ; $cc78
 ; Used by LINK_STATE_04 to remember a previous animation?
 	db
 
-wHeartRingCounter: ; $cc53
+wHeartRingCounter: ; $cc79
 ; This counts up each frame while Link is moving. When it reaches a certain value
 ; (depending on the level of the ring), Link regains a small amount of health.
 ; It is 3 bytes large, apparently (24-bit).
 	dsb 3
 
-wDisableRingTransformations: ; $cc56
+wDisableRingTransformations: ; $cc7c
 ; When nonzero, Link appears in his normal form even when wearing a transformation ring.
 ; It will count down to 0, at which time transformations will be re-enabled.
 	db
 
-wLinkIDOverride: ; $cc57
+wLinkIDOverride: ; $cc7d
 ; If nonzero, this overwrites "w1Link.id" at the start of the "updateSpecialObjects" func.
 	db
 
-wForceIcePhysics: ; $cc58
+wForceIcePhysics: ; $cc7e
 ; When nonzero in a sidescrolling area, the tile below Link is considered to be an ice
 ; tile until he is no longer on solid ground.
 	db
 
-wSwordDisabledCounter: ; $cc59
+wSwordDisabledCounter: ; $cc7f
 	db
 
-wLinkGrabState: ; $cc5a/$cc75
+wLinkGrabState: ; $cc80
 ; Relates to whether Link is holding or trying to grab something.
 ; Bit 6 set when Link is grabbing, but not yet holding something?
 ; Some values:
@@ -2270,7 +2384,7 @@ wLinkGrabState: ; $cc5a/$cc75
 ;  $83 when holding something
 	db
 
-wLinkGrabState2: ; $cc5b/$cc76
+wLinkGrabState2: ; $cc81
 ; bit 7: set when pulling a lever?
 ; bits 4-6: weight of object (0-4 or 0-5?). (See itemWeights.)
 ; bits 0-3: should equal 0, 4, or 8; determines where the grabbed object is placed
@@ -2278,10 +2392,10 @@ wLinkGrabState2: ; $cc5b/$cc76
 	db
 
 
-; cc5c-cce9 treated as a block: cleared when loading a room through "whiteout" transition
+; cc82-cd00 treated as a block: cleared when loading a room through "whiteout" transition
 
 
-wLinkInAir: ; $cc5c/$cc77/$cc81
+wLinkInAir: ; $cc82
 ; Bit 7: lock link's movement direction, prevents jumping, and allows
 ;        moving through solid tiles. (Jumping down a cliff, using a
 ;        gale seed, jumping into bed in Nayru's house, etc...)
@@ -2293,14 +2407,14 @@ wLinkInAir: ; $cc5c/$cc77/$cc81
 ; If nonzero, Link's knockback durations are halved.
 	db
 
-wLinkSwimmingState: ; $cc5d/$cc78
+wLinkSwimmingState: ; $cc83
 ; Bit 7 is set when Link dives underwater.
 ; Bit 6 causes Link to drown (it's lava).
 ; Bits 0-3 hold a "state" which remembers whether Link is actually in the water, and
 ; whether he just entered or has been there for a few frames.
 	db
 
-wMagnetGloveState: ; $cc5e/$cc79
+wMagnetGloveState: ; $cc84
 ; Bit 6: Set while latched onto something (ignore holes, etc).
 ; Bit 1: Set based on glove's polarity.
 ;   0: Polarity set to S
@@ -2308,16 +2422,16 @@ wMagnetGloveState: ; $cc5e/$cc79
 ; Bit 0: Set if magnetism is ON
 	db
 
-wLinkUsingItem1: ; $cc5f/$cc7a
+wLinkUsingItem1: ; $cc85
 ; This is a bitset of special item objects ($d2-$d6) which are being used?
 	db
 
-wLinkTurningDisabled: ; $cc60/$cc7b
+wLinkTurningDisabled: ; $cc86
 ; Bit 7: set when Link presses the A button next to an object (ie. npc)
 ; When this is nonzero, Link's facing direction is locked (ie. using a sword).
 	db
 
-wLinkImmobilized: ; $cc61/$cc7c
+wLinkImmobilized: ; $cc87
 	; Set when something is immobilizing link.
 	; Upper bits are cleared every frame, while lower bits persist.
 	; Each lower bit corresponds to a different item.
@@ -2329,102 +2443,80 @@ wLinkImmobilized: ; $cc61/$cc7c
 	; Bit 0: Set when immobilized by w1ParentItem2
 	db
 
-wcc62: ; $cc62
+wcc62: ; $cc88
 	db
 
-wcc63: ; $cc63/$cc7e/$cc88
+wcc63: ; $cc89
 ; $cc63: set when link is holding a sword out?
 ; When bit 7 is set, item usage is disabled; when it equals $ff, Link is forced to do
 ; a sword spin. Maybe used when getting the sword in Seasons?
 	db
 
-wBraceletGrabbingNothing: ; $cc64
+wBraceletGrabbingNothing: ; $cc8a
 ; This is set to Link's direction (or'd with $80) when holding the bracelet and not
 ; grabbing anything. Used for the rollers in Seasons.
 	db
 
-wLinkPushingDirection: ; $cc65/$cc88/$cc8a
+wLinkPushingDirection: ; $cc8b
 ; This is equal to w1Link.direction when he's pushing something.
 ; When he's not pushing something, this equals $ff.
 	db
 
-wForceLinkPushAnimation: ; $cc66/$cc81
+wForceLinkPushAnimation: ; $cc8c
 ; If $01, link always does a pushing animation; if bit 7 is set, he never does
 	db
 
-wcc67: ; $cc67
+wcc67: ; $cc8d
 ; when set, prevents Link from throwing an item.
 ; Used with dimitri?
 	db
 
-wLinkClimbingVine: ; $cc68/$cc83
+wLinkClimbingVine: ; $cc8e
 ; Set to $ff when link climbs certain ladders. Forces him to face upwards.
 	db
 
-.if defined(ROM_COMBO)
-.union
+.union ; $cc8f
 	wLinkRaisedFloorOffset:
+		; This shifts the Y position at which link is drawn.
+		; Used by the raisable platforms in various dungeons.
+		; If nonzero, Link is allowed to walk on raised floors.
 		db
 .nextu
 	wSpringBloomFlowerState:
 		db
 .endu
-.elif defined(ROM_AGES)
-	wLinkRaisedFloorOffset: ; $cc69
-	; This shifts the Y position at which link is drawn.
-	; Used by the raisable platforms in various dungeons.
-	; If nonzero, Link is allowed to walk on raised floors.
-		db
-.endif
 
-wPushingAgainstTileCounter: ; $cc6a/$cc84
+wPushingAgainstTileCounter: ; $cc90
 ; Keeps track of how many frames Link has been pushing against a tile, ie. for push
 ; blocks, key doors, etc.
 	db
 
-wInstrumentsDisabledCounter: ; $cc6b/$cc85
+wInstrumentsDisabledCounter: ; $cc91
 ; While this is nonzero, Link cannot play the harp or his flute.
 ; This is set during screen transitions, after closing the menu, and in a bunch of other
 ; places. It ticks down each frame.
 	db
 
-wPegasusSeedCounter: ; $cc6c
+wPegasusSeedCounter: ; $cc92
 ; Dust is created at Link's feet when bit 15 (bit 7 of the second byte) is set.
 	dw
 
-wWarpsDisabled: ; $cc6e
+wWarpsDisabled: ; $cc94
 ; Set while being grabbed by a wallmaster, grabbed by Veran spider form?
 	db
 
-wUsingShield: ; $cc6f/$cc89
+wUsingShield: ; $cc95
 ; Nonzero if link is using a shield. If he is, the value is equal to [wShieldLevel].
 	db
 
 
 ; Offset from link's position, used for collision calculations
-wShieldBoundingBox: ; $cc70/$cc8a
+wShieldBoundingBox: ; $cc96
 	instanceof BoundingBoxStruct
 
-.if !defined(ROM_COMBO)
-wGrabbableObjectBuffer:
-; $10 bytes (8 objects)
-; List of pick-upable items. Used by shops, cane of somaria block.
-; Each 2 bytes is a little-endian pointer to an object.
-;
-; When an object is grabbed:
-; * state = 2
-; * substate = 0
-; * enabled |= 2 (allows it to persist across screens)
-;
-; substate is set to 2 when the object is thrown / released?
-	dsb $10
-wGrabbableObjectBufferEnd:
-	.db
-.endif
-
-wcc84: ; $cc84/$cc9e/$cc96
+wcc84: ; $cc9a
 	db
-wcc85: ; $cc85/$cc9f
+wcc85: ; $cc9b
 ; Relates to maple?
 ;
 ; If bit 7 is set, the lower 2 bits are a direction value. Enemies and item drops won't spawn on the
@@ -2433,26 +2525,26 @@ wcc85: ; $cc85/$cc9f
 ; If bit 7 is unset, but the value is nonzero, enemies and item drops don't spawn at all.
 	db
 
-wRoomEdgeY: ; $cc86/$cca0
+wRoomEdgeY: ; $cc9c
 	db
-wRoomEdgeX: ; $cc87
+wRoomEdgeX: ; $cc9d
 	db
 
-wSecretInputType: ; $cc88/$cca2
+wSecretInputType: ; $cc9e
 ; $00: 20-char secret entry
 ; $01: 20-char secret entry
 ; $02: 15-char secret entry
 ; $ff:  5-char secret entry
 	db
-wTextInputResult: ; $cc89/$cca3
+wTextInputResult: ; $cc9f
 ; This is usually set to 0 on successful text input, 1 on failure.
 ; In the case of telling secrets to Farore, this actually returns the value of the input
 ; secret's "wShortSecretType".
 	db
 
-; Everything from $cc8a-$cce0 is cleared on screen transitions?
+; Everything from $cca0-$ccf6 is cleared on screen transitions?
 
-wDisabledObjects: ; $cc8a/$cca4/$cc9f
+wDisabledObjects: ; $cca0
 ; Bit 0 disables link.
 ; Bit 1 disables interactions.
 ; Bit 2 disables enemies.
@@ -2461,35 +2553,35 @@ wDisabledObjects: ; $cc8a/$cca4/$cc9f
 ; Bit 7 disables link, companions, items, enemies, not interactions.
 	db
 
-wcc8b: ; $cc8b/$cca5
+wcc8b: ; $cca1
 ; Bit 0 set if items aren't being updated?
 	db
-wLinkCanPassNpcs: ; $cc8c/$cca6
+wLinkCanPassNpcs: ; $cca2
 ; When nonzero, Link can pass through objects.
 ; Set when in a miniboss portal, using gale seeds, in a timewarp.
 	db
 
-wLinkPlayingInstrument: ; $cc8d/$cca7
+wLinkPlayingInstrument: ; $cca3
 ; Nonzero while playing an instrument.
 ; Set to $ff when playing flute; otherwise, this is the value of wSelectedHarpSong.
 ; Copied to wLinkRidingObject?
 	db
 
-wEnteredWarpPosition: ; $cc8e/$cca8
+wEnteredWarpPosition: ; $cca4
 ; After certain warps and when falling down holes, this variable is set to Link's
 ; position. When it is set, the warp on that tile does not function.
 ; This prevents Link from instantly activating a warp tile when he spawns in.
 ; This is set to $ff when the above does not apply.
 	db
 
-wNumTorchesLit: ; $cc8f/$cca9
+wNumTorchesLit: ; $cca5
 	db
 
-wDisableWarpTiles: ; $cc90/$ccaa
+wDisableWarpTiles: ; $cca6
 ; Disables warp tiles if nonzero?
 	db
 
-wDisableScreenTransitions: ; $cc91/$ccab
+wDisableScreenTransitions: ; $cca7
 ; If nonzero, screen transitions and diving don't work?
 ; Set when:
 ; - An animal companion (not dimitri) is drowning in water?
@@ -2500,198 +2592,168 @@ wDisableScreenTransitions: ; $cc91/$ccab
 ; - Inside a cave in a waterfall (you must be on dimitri to warp out)
 	db
 
-wcc92: ; $cc92
+wcc92: ; $cca8
 ; Bit 7 set when over a hole, first entering water, dismounting raft,
 ;       knockback when on raft, eaten by like-like...
 ; Bit 3 set when moving on a raft (allows screen transitions over water)
 ; Bit 2 set on conveyors?
 	db
 
-wcc93: ; $cc93/$ccad
+wcc93: ; $cca9
 ; "Status" of door shutters?
 	db
 
-wScreenShakeMagnitude: ; $cc94/$ccae
+wScreenShakeMagnitude: ; $ccaa
 ; Affects how much the screen shakes when the "wScreenShakeCounter" variables are set.
 ; 0: 1-2 pixels
 ; 1: 1 pixel
 ; 2: 3 pixels
 	db
 
-wcc95: ; $cc95/$ccaf
+wcc95: ; $ccab
 ; $cc95: Bits 0-3 unset when corresponding item is in use (w1ParentItem2/3/4)
 ; bit 4: Unset when in midair or swimming (in overworld, not underwater areas)?
 ; bit 5: Set when experiencing knockback?
 ; bit 7: Set when in a spinner or playing harp/flute (Link can't move or use items).
 	db
 
-wLinkRidingObject: ; $cc96/$ccb0
+wLinkRidingObject: ; $ccac
 ; When Link is riding an object, this is the index of that object (ie. raft, moving
 ; platforms, thwomps).
 ; The value of [wLinkPlayingInstrument] is also copied here each frame, though it may get
 ; overwritten with the index of an object Link is riding.
 	db
 
-wForceCompanionDismount: ; $cc97
+wForceCompanionDismount: ; $ccad
 ; Write nonzero here to force dismount of a companion.
 ; (Gets ignored if the companion's "var38" variable is nonzero?)
 	db
 
-wDisallowMountingCompanion: ; $cc98/$ccb2
+wDisallowMountingCompanion: ; $ccae
 ; $cc98: relates to switch hook
 ; If nonzero, can't mount animal companion?
 	db
 
-wActiveTilePos: ; $cc99/$ccb3
+wActiveTilePos: ; $ccaf
 ; The tile Link is standing on (not updated while in midair)
 	db
-wActiveTileIndex: ; $cc9a/$ccb4
+wActiveTileIndex: ; $ccb0
 	db
 
-wStandingOnTileCounter: ; $cc9b/$ccb5
+wStandingOnTileCounter: ; $ccb1
 ; This counter is used for certain tile types to help implement their behaviours.
 ; Ie. cracked floors use this as a counter until the floor breaks.
 	db
 
-wActiveTileType: ; $cc9c/$ccb6
+wActiveTileType: ; $ccb2
 ; Different values for grass, stairs, water, etc
 	db
 
-wLastActiveTileType: ; $cc9d/$ccb7
+wLastActiveTileType: ; $ccb3
 ; In top-down sections, this seems to remember the tile that Link stood on last frame.
 ; In sidescroll sections, however, this keeps track of the tile underneath Link instead.
 	db
 
-wIsTileSlippery: ; $cc9e/$ccb8
+wIsTileSlippery: ; $ccb4
 ; Bit 6 is set if Link is on a slippery tile.
 	db
 
-wLinkOnChest: ; $cc9f
+wLinkOnChest: ; $ccb5
 ; Position of chest link is standing on ($00 doesn't count)
 	db
 
-wActiveTriggers: ; $cca0/$ccba
+wActiveTriggers: ; $ccb6
 ; Keeps track of which switches are set (buttons on the floor)
 	db
 
-; $cca1-$cca2: Changes behaviour of chests in shops? (For the chest game probably)
-wcca1: ; $cca1/$ccbb
+; $ccb7-$ccb8: Changes behaviour of chests in shops? (For the chest game probably)
+wcca1: ; $ccb7
 	db
-wcca2: ; $cca2/$ccbc
+wcca2: ; $ccb8
 ; Position of a chest?
 ; When a nonzero value is written here, dormant armos statues with subid 0 begin moving?
 	db
 
-wChestContentsOverride: ; $cca3/$ccbd/$ccb8
+wChestContentsOverride: ; $ccb9
 ; 2 bytes. When set, this overrides the contents of a chest.
 ; Used for farore's secrets, maybe also the chest minigame?
 	dw
 
-wEyePuzzleCorrectDirection: ; $cca5/$ccbf
+wEyePuzzleCorrectDirection: ; $ccbb
 ; Correct direction to move in for the scrambled rooms in the final dungeon
 	db
-wBlockPushAngle: ; $cca6/$ccc0
+wBlockPushAngle: ; $ccbc
 ; The angle a block is being pushed toward? bit 7 does something?
 	db
 
-.ifdef ROM_COMBO
-.union
+.union ; $ccbd
 	wPirateSkullRandomNumber:
+		; Set to a random number from $01-$04 from var38 of INTERAC_PIRATE_SKULL.
+		; Bit 7 set if INTERAC_QUICKSAND subid matches.
+		; Used to determine whether the right quicksand pit has been found (for the bell)
 		db
 .nextu
 	wcca7:
+		; Probably unused
 		db
 .endu
 
-.elif defined(ROM_SEASONS)
-wPirateSkullRandomNumber: ; -/$ccc1
-; Set to a random number from $01-$04 from var38 of INTERAC_PIRATE_SKULL.
-; Bit 7 set if INTERAC_QUICKSAND subid matches.
-; Used to determine whether the right quicksand pit has been found (for the bell)
+wUpgradesObtained: ; $ccbe
 	db
 
-.else ; ROM_AGES
-
-wcca7: ; $cca7
-; Probably unused
-	db
-.endif
-
-wUpgradesObtained: ; $cca8/$ccc2
-	db
-
-.ifndef ROM_COMBO
-.ifdef ROM_SEASONS ;
-wSpringBloomFlowerState: ; -/$ccc3
-	db
-.endif
-.endif
-
-wTwinrovaTileReplacementMode: ; $cca9/$ccc4
+wTwinrovaTileReplacementMode: ; $ccbf
 ; 0: Do nothing
 ; 1: Fill room with lava
 ; 2: Fill room with ice
 ; 3: Return to normal empty layout
 ; 4+: Use "seizure tiles" (when controls are reversed in ganon fight)
 	db
-wccaa: ; $ccaa/$ccc5/$ccbb
+wccaa: ; $ccc0
 	db
 
-
-.if defined(ROM_AGES) || defined(ROM_COMBO)
-wLever1PullDistance: ; $ccab
+wLever1PullDistance: ; $ccc1
 ; Number of pixels out a lever has been pulled. Bit 7 set when fully pulled.
 	db
-wLever2PullDistance: ; $ccac
+wLever2PullDistance: ; $ccc2
 ; Same as above but for a 2nd lever.
 	db
 
-wRotatingCubeColor: ; $ccad
+wRotatingCubeColor: ; $ccc3
 ; Color of the rotating cube (0: red, 1: yellow, 2: blue)
 ; Bit 7 gets set when the torches are lit
 	db
-wRotatingCubePos: ; $ccae
+wRotatingCubePos: ; $ccc4
 	db
 
-.endif
 
-
-wccaf: ; $ccaf/$ccc6
+wccaf: ; $ccc5
 ; Tile index being poked or slashed at?
 	db
-wccb0: ; $ccb0/$ccc7
+wccb0: ; $ccc6
 ; Tile position being poked or slashed at?
 	db
 
-wccb1: ; $ccb1
+wccb1: ; $ccc7
 ; Disables PART_BUTTON when nonzero?
 	db
 
-.if defined(ROM_COMBO)
-.union
+.union ; $ccc8
 	wInBoxingMatch:
 		db
 .nextu
 	wDisableWarps:
+	; Used by INTERAC_BLACK_TOWER_DOOR_HANDLER to stop the warp from sending you anywhere.
 		db
 .endu
-.elif defined(ROM_AGES)
-wDisableWarps: ; $ccb2
-; Used by INTERAC_BLACK_TOWER_DOOR_HANDLER to stop the warp from sending you anywhere.
-	db
-.else
-wInBoxingMatch: ; -/$ccc9
-	db
-.endif
 
-wAButtonSensitiveObjectList: ; $ccb3/$ccca
+wAButtonSensitiveObjectList: ; $ccc9
 ; List of objects which react to A button presses. Each entry is a pointer to
 ; their corresponding "Object.pressedAButton" variable.
 	dsb $20
-wAButtonSensitiveObjectListEnd: ; $ccd3
+wAButtonSensitiveObjectListEnd: ; $cce9
 	.db
 
-wInShop: ; $ccd3/$ccea/$ccdf
+wInShop: ; $cce9
 ; When this is nonzero, it prevents Link from using items.
 ; Bit 1: Set while in a shop.
 ; Bit 2: Requests the tilemap for the items on display to be updated.
@@ -2699,37 +2761,37 @@ wInShop: ; $ccd3/$ccea/$ccdf
 	db
 
 
-.union
-	wLinkPushingAgainstBedCounter: ; $ccd4
+.union ; $ccea
+	wLinkPushingAgainstBedCounter:
 	; Counter for how many frames you've pushed against the bed in Nayru's house. Once
 	; it reaches 90, Link jumps in.
 		db
 .nextu
-	wShootingGalleryHitTargets: ; $ccd4
+	wShootingGalleryHitTargets:
 	; In the shooting gallery, bits 0-3 are set depending on what the first target hit
 	; was? Bits 4-7 are also set in the same way for the second target?
 		db
 .nextu
-	wccd4: ; $ccd4
+	wccd4:
 	; Used in cutscene where maku sprout is attacked by moblins?
 		db
 .endu
 
-wShootingGalleryccd5: ; $ccd5
+wShootingGalleryccd5: ; $cceb
 ; Shooting gallery: ?
 ; (Also used by target carts with INTERAC_TROY?)
 	.db
-wShopHaveEnoughRupees: ; $ccd5/$ccec
+wShopHaveEnoughRupees: ; $cceb
 ; Shop: Set to 0 if you have enough money for an item, 1 otherwise
 ; Also used by target carts?
 	db
 
-wShootingGalleryBallStatus: ; $ccd6
+wShootingGalleryBallStatus: ; $ccec
 ; Shooting gallery: bit 7 set when the ball goes out-of-bounds
 	db
 
 
-wInformativeTextsShown: ; $ccd7
+wInformativeTextsShown: ; $cced
 ; Keeps track of whether certain informative texts have been shown.
 ; ie. "This block has cracks in it" when pushing against a cracked block.
 ; This is also used to prevent Link from jumping into the bed in Nayru's house more than
@@ -2743,71 +2805,66 @@ wInformativeTextsShown: ; $ccd7
 ;   Bit 6: Roller from Seasons
 	db
 
-wccd8: ; $ccd8/$ccef
+wccd8: ; $ccee
 ; If nonzero, link can't use his sword. Relates to dimitri?
 ; Bit 5 set while latched by a gel or ages d1 miniboss
 	db
 
-wScentSeedActive: ; $ccd9/$ccf0
+wScentSeedActive: ; $ccef
 ; Nonzero while scent seed is active?
 	db
 
-wIsSeedShooterInUse: ; $ccda/$ccf1
+wIsSeedShooterInUse: ; $ccf0
 ; Set when there is a seed shooter (or slingshot) seed on-screen
 	db
 
-wIsLinkBeingShocked: ; $ccdb/$ccf2
+wIsLinkBeingShocked: ; $ccf1
 	db
-wLinkShockCounter: ; $ccdc
+wLinkShockCounter: ; $ccf2
 	db
 
-.if defined(ROM_AGES) || defined(ROM_COMBO)
-wSwitchHookState: ; $ccdd
+wSwitchHookState: ; $ccf3
 ; Used when swapping with the switch hook
 	db
-.endif
 
-wDiggingUpEnemiesForbidden: ; $ccde/$ccf4
+wDiggingUpEnemiesForbidden: ; $ccf4
 	db
 
 ; Indices for w2ChangedTileQueue
-wChangedTileQueueHead: ; $ccdf
+wChangedTileQueueHead: ; $ccf5
 	db
-wChangedTileQueueTail: ; $cce0
+wChangedTileQueueTail: ; $ccf6
 	db
 
-wcce1: ; $cce1/$ccf7/$ccec
+wcce1: ; $ccf7
 ; This is used as a marker; all memory from "wDisabledObjects" to here is cleared in one
 ; spot (not including wcce1).
 	db
-wcce2: ; $cce2/$ccf8
+wcce2: ; $ccf8
 	db
-wcce3: ; $cce3/$ccf9
+wcce3: ; $ccf9
 	db
 
 ; Indices for w2AnimationQueue
-wAnimationQueueHead: ; $cce4
+wAnimationQueueHead: ; $ccfa
 	db
-wAnimationQueueTail: ; $cce5
+wAnimationQueueTail: ; $ccfb
 	db
 
-wLinkPathIndex: ; $cce6
+wLinkPathIndex: ; $ccfc
 ; Used for the "FollowingLinkObject" to remember the position in the "w2LinkWalkPath"
 ; buffer.
 	db
 
-wFollowingLinkObjectType: ; $cce7/$ccfd
+wFollowingLinkObjectType: ; $ccfd
 	db
-wFollowingLinkObject: ; $cce8/$ccfe/$ccf3
+wFollowingLinkObject: ; $ccfe
 	db
 
-.if defined(ROM_SEASONS) && !defined(ROM_COMBO)
-wSwitchHookState: ; -/$ccff
-; Used when swapping with the switch hook.
-	db
-.endif
+wccff: ; $ccff
+	db ; unused
 
-wcce9: ; $cce9/$cd00
+wcce9: ; $cd00
 ; This might be a marker for the end of data in the $cc00 block?
 	.db
 
@@ -2881,10 +2938,10 @@ wScreenTransitionBoundaryY: ; $cd0d
 	db
 
 
-; Max values for hCameraY/X
-wMaxCameraY: ; $cd0e
+; Max values for hCameraX/Y
+wMaxCameraX: ; $cd0e
 	db
-wMaxCameraX: ; $cd0f
+wMaxCameraY: ; $cd0f
 	db
 
 wUniqueGfxHeaderAddress: ; $cd10
@@ -2929,9 +2986,34 @@ wScreenShakeCounterY: ; $cd18
 wScreenShakeCounterX: ; $cd19
 	db
 
+wEquippedItemOamTail: ; $cd1a
+	; end of the OAM for just the hud gfx
+	db
+
+wEquippedIconGfxExtToUse: ; $cd1b
+	db
+
+wOptimizeScreenWaveEffect: ; $cd1c
+	; If 0, the regular behavior of setting an interrupt each line will be
+	; used when applying the screen wave raster effect.
+	; If 1, the interrupt will only be set on the next line with a different
+	; value for the wave offset.
+	; For effects with repeated wave offsets, setting this to 1 can greatly
+	; improve framerate. Set to 0 otherwise, as the optimization will waste
+	; CPU cycles trying to determine if the offset is repeated
+	db
+
+.ifdef ENABLE_RING_REDUX
+wDmgRingEquippedPreviousFrame: ; $cd1d
+	db
+
+wSwordDamageCached: ; $cd1e
+	db
+.else
 wcd1a:
-	; $cd1a-$cd1e unused?
-	dsb 5
+	; $cd1d-$cd1e unused?
+	dsb 2
+.endif
 
 wObjectTileIndex: ; $cd1f
 ; This is set when calling "objectCheckIsOverHazard". Might be ages-exclusive?
@@ -2991,324 +3073,70 @@ wOptimizationFlags: ; $cd2e
 	; Bit 6: Set if sprite flickering was automatically enabled
 	db
 
-wBoomerangItemsCaught:
+wBoomerangItemsCaught: ; $cd2f
 	; keeps track of how many items the boomerang is currently
 	; carrying to reduce the sprites drawn when it goes over 2
 	db
-
-; $cd2f unused?
 
 .ENDS
 
 
 .RAMSECTION Wram0_cd30
+wStaticObjects: ; $cd30
+	; either $30 or $60
+	dsb StaticObjectStruct.size*STATIC_OBJECT_COUNT
 
-wAnimationState: ; $cd30
-; Bits 0-3 determine whether to use animation data 1-4
-; When bit 7 is set, all animations are forced to be updated regardless of
-; counters.
-; Bit 6 also does something
-	db
+wStaticObjectsEnd:
+	.db
 
-wAnimationCounter1: ; $cd31
-	db
-wAnimationPointer1: ; $cd32
-	dw
-wAnimationCounter2: ; $cd34
-	db
-wAnimationPointer2: ; $cd35
-	dw
-wAnimationCounter3: ; $cd37
-	db
-wAnimationPointer3: ; $cd38
-	dw
-wAnimationCounter4: ; $cd3a
-	db
-wAnimationPointer4: ; $cd3b
-	dw
-
-; $cd3d-$cd3f unused?
-
-.ENDS
-
-
-.RAMSECTION Wram0_cd40
-
-wTmpVramBuffer: ; $cd40
+wTmpVramBuffer: ; $cd90
 ; Used temporarily for vram transfers, dma, etc.
 	dsb $40
 
 
-; Size of this differs between games.
-.if defined(ROM_AGES) && !defined(ROM_COMBO)
-wStaticObjects: ; $cd80
-	dsb $40
-.else
-wStaticObjects: ; $cd80
-	dsb $80
-.endif
-
-.ENDS
-
-
-; This section is at a different location depending on the game.
-; Ages: Starts at $cdc0. Appended to "Wram0_cd40" section just above
-; Seasons: Starts at $cc1f. Appended to "Wram0_cc00" section from a bit earlier.
-
-.RAMSECTION Wram0_FloatingSection2
-
-wEnemiesKilledList: ; $cdc0/$cc1f
-; This remembers the enemies that have been killed in the last 8 visited rooms.
-; 8 groups of 2 bytes:
-;   b0: room index
-;   b1: bitset of enemies killed (copied to wKilledEnemiesBitset when screen is loaded)
-	dsb $10
-
-wEnemiesKilledListTail: ; $cdd0/$cc2f
-; This is the first available unused position in wEnemiesKilledList.
-	db
-
-wNumEnemies: ; $cdd1/$cc30
-; Number of enemies on the screen. When this reaches 0, certain events trigger. Not all
-; enemies count for this.
-	db
-
-wToggleBlocksState: ; $cdd2/$cc31
-; State of the blocks that are toggled by the orbs.
-; Persists between rooms within a dungeon.
-	db
-
-wSwitchState: ; $cdd3/$cc32
-; Each bit keeps track of whether a certain switch has been hit.
-; Persists between rooms within a dungeon.
-	db
-
-wSpinnerState: ; $cdd4/$cc33
-; Used by INTERAC_SPINNER.
-; Each bit holds the state of one spinner (0 for blue, 1 for red).
-; Persists between rooms within a dungeon.
-	db
-
-wLinkDeathTrigger: ; $cdd5/$cc34
-; Write anything here to make link die
-	db
-wGameOverScreenTrigger: ; $cdd6/$cc35
-; Write anything here to open the Game Over screen
-	db
-
-wcdd7: ; $cdd7/$cc36
-	db
-wDimitriHitNpc: ; $cdd8/$cc37
-; Nonzero if Dimitri hits an npc while being thrown.
-	db
-wcdd9: ; $cdd9
-	db
-
-.ifdef ROM_SEASONS
-ws_cc39:
-; Maku tree stage (largely depends on # of essences)
-	db
-.endif
-
-wIsMaplePresent: ; $cdda/$cc3a
-; Nonzero while maple is on the screen.
-	db
-
-.if defined(ROM_COMBO)
-.union
-	; seasons variables
-	ws_cc39:
-		db
-.nextu
-	; ages variables
-	wcddb:
-		db
-	wLinkTimeWarpTile:
-		db
-	wcddd:
-		db
-	wSentBackByStrangeForce:
-		db
-	wcddf:
-		db
-	wcde0:
-		db
-	wPirateShipChangedTile:
-		db
-	wMamamuDogLocation:
-		db
-	wcde3:
-		dw
-.endu
-.elif defined(ROM_AGES)
-
-wcddb: ; $cddb
-; Scratch variable for scripts?
-	db
-
-wLinkTimeWarpTile: ; $cddc
-; This is set to Link's position (plus 1 so 0 is a special value) when he goes through time.
-; When set, breakable tiles like bushes will be deleted so that Link doesn't get caught in
-; an infinite time loop.
-; When set, there will NOT be a time portal created where Link warps in. So, this is set
-; in the following situations:
-; - Tune of Echoes warp is entered
-; - A temporary warp created by the Tune of Current/Ages is entered
-; - Link is forced back when he attempts to warp into a wall or something
-; It is NOT set when he plays the Tune of Currents/Ages.
-	db
-
-wcddd: ; $cddd
-	db
-
-wSentBackByStrangeForce: ; $cdde
-; When set to $01, Link gets "sent back by a strange force" during a time warp.
-	db
-
-wcddf: ; $cddf
-; Position value, similar to wLinkTimeWarpTile?
-	db
-
-wcde0: ; $cde0
-; Nonzero while a timewarp is active?
-	db
-
-wPirateShipChangedTile: ; $cde1
-; The pirate ship's YX value is written here when it changes tiles (when its X and
-; Y position values are each centered on a tile).
-	db
-
-wMamamuDogLocation:
-; Number from 0-3 for one of 4 possible screens.
-	db
-
-wcde3: ; $cde3
-; Ages' version of Seasons' wcc1f. In both games, this is used solely as temporary
-; storage for Link's equipped items during the credits cutscene (state 0). The items
-; are given back to Link during credits cutscene state 3
-	dw
-
-; $cde5-$cdff unused?
-
-.endif ; ROM_AGES
-.ENDS
-
-
-.RAMSECTION Wram0_ce00
-
-wRoomCollisions: ; $ce00
-; $10 bytes larger than it needs to be?
-	dsb $c0
-wRoomCollisionsEnd: ; $cec0
-	.db
-
-wTmpcec0: ; $cec0
-	.db
-
-.union
-	; Data at $cec0-$ceff has several different uses depending on context.
-	; Aside from the uses listed below, it's also used for:
-	; * Functions which apply an object's speed ($cec0-$cec3)
-	; * Checking enough torches are lit to open a door ($cec0 only)
-	; * Unpacking secrets
-	wEnemyPlacement: instanceof EnemyPlacementStruct
-
-.nextu
-	wSecretBuffer:
-		.db
-
-	wSecretBufferHeader: instanceof SecretHeaderStruct
-	.union
-		wSecretGameTransferData: instanceof SecretGameTransferDataStruct
-	.nextu
-		wSecretRingData: instanceof SecretRingDataStruct
-	.nextu
-		wSecretOtherData: instanceof SecretOtherDataStruct
-	.endu
-
-.endu
-
-.ENDS
-
-
-.RAMSECTION Wram0_cee0
-
-.union
-	wShootingGalleryTileLayoutsToShow: ; $cee0
-	; This consists of the numbers 0-9. As the game progresses, a number is read from
-	; a random position in this buffer, then the buffer is decreased in size by one
-	; and the value that was just read is overwritten. In this way, each game in the
-	; shooting gallery will show each target layout exactly once.
-	;
-	; The goron dance also uses this in exactly the same way.
-		dsb 10
-
-.nextu
-
-	wWizzrobePositionReservations: ; $cee0
-	; Each 2 bytes are the position and object index of a wizzrobe. Keeps track of
-	; their positions so multiple red wizzrobes don't spawn on top of each other.
-	; A red could still spawn on top of a green, though.
-		dsb $10
-.endu
-
-.ENDS
-
-
-
-.RAMSECTION Wram0_cf00
-
-wRoomLayout: ; $cf00
-; $10 bytes larger than it needs to be; the row below the last row is reserved and filled
-; with the value $00. (Same deal with the last column.) Some functions depend on this for
-; out-of-bounds checking.
-	dsb $c0
-wRoomLayoutEnd: ; $cfc0
-	.db
-
-; $cfc0-$cfff are generally used as variables for scripts, with many uses.
+; $cdd0-$cfff are generally used as variables for scripts, with many uses.
 ; Aside from the enums below, here are some of their uses:
 ;
-; $cfc0:
+; $cdd0:
 ;  * Bit 0 is set whenever a keyhole in the overworld is opened. This triggers the
 ;    corresponding cutscene (which appears to be dependent on the room you're in).
 ;  * Set to nonzero by PART_SEED_ON_TREE to indicate that it's shown the "you can't
 ;    pick up these seeds" text
-; $cfc1:
+; $cdd1:
 ;  * Used by door controllers
-; $cfd3:
+; $cde3:
 ;  * Used by the villagers' ball; alternates between 1 and 2 depending who's holding it
-; $cfd5-$cfd6:
+; $cde5-$cde6:
 ;  * Position value used for some cutscenes?
-; $cfc8-$cfdf:
+; $cdd8-$cdef:
 ;  * A buffer used in events triggered by stuff falling down holes
-; $cfdf:
+; $cdef:
 ;  * Cutscenes sometimes write $ff here to signal end? (Grandma object does anyway)
 ;
 ; Intro (animals listening to Nayru):
-; * $cfd0: Cutscene state?
-; * $cfde: Keeps track of which animals have been talked to on the nayru screen
+; * $cde0: Cutscene state?
+; * $cdee: Keeps track of which animals have been talked to on the nayru screen
 ;
 ; Wild tokay game:
-;  * $cfc0: Set to 1 to delete the tokay "statues" in the present?
-;  * $cfda/b: A pointer to an object?
-;  * $cfdd: 5 if the prize will be a ring, 4 otherwise?
-;  * $cfde: Set to $01 on success, $ff on failure
-;  * $cfdf: Number of tokays remaining to be spawned
+;  * $cdd0: Set to 1 to delete the tokay "statues" in the present?
+;  * $cdea/b: A pointer to an object?
+;  * $cded: 5 if the prize will be a ring, 4 otherwise?
+;  * $cdee: Set to $01 on success, $ff on failure
+;  * $cdef: Number of tokays remaining to be spawned
 ;
 ; Forest minigame:
-;  * $cfd0: ?
-;  * $cfd1: Bitset of discovered fairies?
-;  * $cfd2: ?
+;  * $cde0: ?
+;  * $cde1: Bitset of discovered fairies?
+;  * $cde2: ?
 ;
 ; Goron who checks for the brother's emblem:
-;  * $cfc0: Set to $01 if you've rejected his trade offer.
+;  * $cdd0: Set to $01 if you've rejected his trade offer.
 
 .union wTmpcfc0
 
-; Uses of $cfc0 in "normal" gameplay
+; Uses of $cdd0 in "normal" gameplay
 .union normal
-	cfc0: ; $cfc0
+	cfc0: ; $cdd0
 		;  Bit 0 is set whenever a keyhole in the overworld is opened. This triggers the
 		;  corresponding cutscene (which appears to be dependent on the room you're in).
 		;  (TODO: replace "wTmpcfc0.genericCutscene.cfc0" with "wTmpcfc0.normal.cfc0" where
@@ -3316,16 +3144,23 @@ wRoomLayoutEnd: ; $cfc0
 		db
 	doorControllerState: ; $cfc1
 		db
+	unused:
+		dsb $1e
 
-
-; Uses of $cfc0 in shooting gallery
+; Uses of $cdd0 in shooting gallery
 .nextu shootingGallery
 
 	gameStatus: ; $cfc0
 	; Set to 0 while game is running, 1 when it's finished
 		db
 	cfc1: ; $cfc1
-		dsb $15
+		dsb $12
+	cfd3: ; $cfd3
+		db
+	cfd4: ; $cfd4
+		db
+	cfd5: ; $cfd5
+		db
 	isStrike: ; $cfd6
 	; Set if the current shot was a strike
 		db
@@ -3636,6 +3471,49 @@ wRoomLayoutEnd: ; $cfc0
 .endu
 .endu
 
+.union ; $cde0
+	wShootingGalleryTileLayoutsToShow:
+	; This consists of the numbers 0-9. As the game progresses, a number is read from
+	; a random position in this buffer, then the buffer is decreased in size by one
+	; and the value that was just read is overwritten. In this way, each game in the
+	; shooting gallery will show each target layout exactly once.
+	;
+	; The goron dance also uses this in exactly the same way.
+		dsb 10
+
+.nextu
+	wWizzrobePositionReservations:
+	; Each 2 bytes are the position and object index of a wizzrobe. Keeps track of
+	; their positions so multiple red wizzrobes don't spawn on top of each other.
+	; A red could still spawn on top of a green, though.
+		dsb $10
+.endu
+
+.ENDS
+
+
+.RAMSECTION Wram0_ce00
+
+; $10 bytes larger than it needs to be?
+wRoomCollisions: ; $ce00
+	dsb (LARGE_ROOM_HEIGHT+1)<<4
+wRoomCollisionsEnd: ; $cec0 or $cf00
+	.db
+
+.ENDS
+
+
+
+.RAMSECTION Wram0_cf00
+
+; $10 bytes larger than it needs to be; the row below the last row is reserved and filled
+; with the value $00. (Same deal with the last column.) Some functions depend on this for
+; out-of-bounds checking.
+wRoomLayout: ; $cf00
+	dsb (LARGE_ROOM_HEIGHT+1)<<4
+wRoomLayoutEnd: ; $cfc0 or $d000
+	.db
+
 .ENDS
 
 
@@ -3763,47 +3641,22 @@ w2TmpGfxBuffer:			dsb $0400
 w2TmpAttrBuffer:		dsb $0400
 
 
-; Memory layout of this part differs a fair bit between games, as Seasons uses a chunk of this
-; memory for the pirate ship escape cutscene. With that not being present in Ages,
-; "wxSeedTreeRefillData" was moved to the space it was occupying in Ages.
-.if defined(ROM_COMBO)
 .union
+	; This is a list of values for scrollX or scrollY registers to make the screen turn all
+	; wavy (ie. in underwater areas). Exists in both games (see above for seasons definition).
 	w2WaveScrollValues:			dsb $80		; $d800/$d800
 	w2Filler7:					dsb $80
 	; NOTE: this is technically going to cause a bug, as the refill data
 	;       will get clobbered when this is filled with the ship tiles.
 	;       it shouldnt cause any problems other than throwing off when
 	;       refills happen though, so we're do this to simplify the reorg
+	; Tree refill data also used for child (and an event in room $2f7 in ages).
 	wxSeedTreeRefillData:		dsb NUM_SEED_TREES*8 ; 2:d900/3:dfc0
 .nextu
 	w2PirateShipBgTiles:		dsb $180	; -/$d800
 .nextu
 	w2WallClosingBgTiles:	dsb $180	; -/$d800
 .endu
-
-.elif defined(ROM_SEASONS)
-
-.union
-	w2WaveScrollValues:	dsb $80		; $d800/$d800
-.nextu
-	w2PirateShipBgTiles:	dsb $180	; -/$d800
-.nextu
-	w2WallClosingBgTiles:	dsb $180	; -/$d800
-.endu
-
-.else ;ROM_AGES
-
-; This is a list of values for scrollX or scrollY registers to make the screen turn all
-; wavy (ie. in underwater areas). Exists in both games (see above for seasons definition).
-w2WaveScrollValues:		dsb $80	; $d800/$d800
-
-w2Filler7:			dsb $80
-
-; Tree refill data also used for child and an event in room $2f7.
-; Located elsewhere in seasons.
-wxSeedTreeRefillData:		dsb NUM_SEED_TREES*8 ; 2:d900/3:dfc0
-
-.endif ;ROM_AGES
 
 ; Bitset of positions where objects (mostly npcs) are residing. When one of these bits is
 ; set, this will prevent Link from time-warping onto the corresponding tile.
@@ -3836,7 +3689,10 @@ w2Filler4:			dsb $50
 ; Each $40 bytes is one floor
 w2DungeonLayout:	dsb $100	; $dc00
 
-w2UnknownTileMappingIndices: dsb $100
+;w2UnknownTileMappingIndices: dsb $100
+; Each byte is the collision mode for that tile.
+; The lower 4 bits seem to indicate which quarters are solid.
+w2TileCollisions:	dsb $100	; $de00
 
 w2GbaModePaletteData:	dsb $80		; $de00
 
@@ -3863,33 +3719,26 @@ w2FadingSprPalettes:	dsb $40		; $dfc0
 ; 8 bytes per tile: 4 for tile indices, 4 for tile attributes
 w3TileMappingData:	dsb $800	; $d000
 
-; Room tiles in a format which can be written straight to vram. Each row is $20 bytes.
+; Room tiles in a format which can be written straight to vram.
+; Each row is $20 bytes.
 ; TODO: Contrast with w4TileMap
-w3VramTiles:		dsb $300	; $d800
+w3VramTiles:			dsb $400	; $d800
 
-; Each byte is the collision mode for that tile.
-; The lower 4 bits seem to indicate which quarters are solid.
-w3TileCollisions:	dsb $100	; $db00
+; Analagous to w3VramTiles. 
+; Contains the attributes to write to vram. $100 bytes.
+.union
+	w3VramAttributes:	dsb $400		; $dc00
+.nextu
+	; Indices for tileMappingTable. 2 bytes per tile, $200 bytes total.
+	; Shares memory with "w3VramAttributes" above.
+	; This is only used temporarily when loading tilesets.
+	w3TileMappingIndices:	dsb $200	; $dc00
 
-; Analagous to w3VramTiles. Contains the attributes to write to vram. $100 bytes.
-w3VramAttributes:	.db		; $dc00
+	; Most likely unused
+	w3Filler2:		dsb $80					; $de00
 
-; Indices for tileMappingTable. 2 bytes per tile, $200 bytes total.
-; Shares memory with "w3VramAttributes" above. This is only used temporarily when loading
-; tilesets.
-w3TileMappingIndices:	dsb $200	; $dc00
-
-; Most likely unused
-w3Filler2:		dsb $80					; $de00
-
-w3D6WallClosingTileAttributes:	dsb $80	; $de80
-
-w3RoomLayoutBuffer:	dsb $c0				; $df00
-
-.ifdef ROM_SEASONS
-; Located elsewhere in ages
-wxSeedTreeRefillData:		dsb NUM_SEED_TREES*8 ; 2:d900/3:dfc0
-.endif
+	w3D6WallClosingTileAttributes:	dsb $80	; $de80
+.endu
 
 .ENDS
 
@@ -3909,8 +3758,7 @@ wxSeedTreeRefillData:		dsb NUM_SEED_TREES*8 ; 2:d900/3:dfc0
 .endu
 
 w4StatusBarTileMap:		dsb $40		; $d240
-w4PaletteData:			dsb $40		; $d280
-w4Filler3:			dsb $40
+w4PaletteData:			dsb $80		; $d280
 w4SavedOam:			dsb $a0		; $d300
 w4TmpRingBuffer			dsb NUM_RINGS	; $d3a0
 w4SubscreenTextIndices:		dsb $20		; $d3e0: stores subscreen text indices
@@ -3923,11 +3771,10 @@ w4ItemIconGfx:			dsb $80		; $d680
 .ifdef WIDE_INVENTORY_SPRITES
 ; Icon graphics for the extended width equipped items
 w4ItemIconGfxExt:		dsb $40		; $d700
-
-w4Filler5:			dsb $40
 .else
-w4Filler5:			dsb $80
+w4Unknown1:			dsb $40		; $d700
 .endif
+w4Unknown2:			dsb $40		; $d740
 
 ; File info for file select screen, either from this cartridge or copied over from another one
 w4FileDisplayVariables:		INSTANCEOF FileDisplayStruct 3	; $d780
@@ -4387,6 +4234,11 @@ w7SecretGenerationBuffer: ; $d478
 
 
 .define w7d5e0 $d5e0 ; ?
+
+
+.RAMSECTION RAM_7_Extra_2 BANK 7 SLOT 3
+	w7RoomLayoutBuffer:	dsb $100	; $d700
+.ENDS
 
 
 .RAMSECTION RAM_7_Extra BANK 7 SLOT 3

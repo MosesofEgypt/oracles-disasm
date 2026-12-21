@@ -111,14 +111,14 @@ cutscene02:
 
 ;;
 @func_7ced:
-	ld a,:w3RoomLayoutBuffer
+	ld a,:w7RoomLayoutBuffer
 	ldh (R_SVBK),a
 	ld a,$10
 	call findTileInRoom
 	jr nz,@loopEnd
 ---
 	; Check if the tile is a raised or raisable tile
-	ld h,>w3RoomLayoutBuffer
+	ld h,>w7RoomLayoutBuffer
 	ld a,(hl)
 	sub TILEINDEX_RAISED_FLOOR_2
 	cp $02
@@ -140,7 +140,7 @@ cutscene02:
 	call setShortPosition_paramC
 +
 	pop hl
-	ld a,:w3RoomLayoutBuffer
+	ld a,:w7RoomLayoutBuffer
 	ldh (R_SVBK),a
 	ld b,>wRoomLayout
 	ld a,(hl)
@@ -153,8 +153,8 @@ cutscene02:
 	jr z,---
 
 @loopEnd:
-	ld hl,w3RoomLayoutBuffer+$af
-	ld de,wRoomLayout+$af
+	ld hl,w7RoomLayoutBuffer+((LARGE_ROOM_HEIGHT<<4)-1)
+	ld de,wRoomLayout+((LARGE_ROOM_HEIGHT<<4)-1)
 ---
 	ld a,(hl)
 	ld b,$00

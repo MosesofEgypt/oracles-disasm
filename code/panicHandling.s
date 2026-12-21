@@ -1326,10 +1326,6 @@ updateSelectedAddresses:
 		ld a,(hPanicStackPointerLow)
 		sub $10
 		ld l,a
-		bit 7,a
-		jr z,++
-			ld h,$ff
-		++
 		add hl,hl
 		ld e,$20
 		jp @done

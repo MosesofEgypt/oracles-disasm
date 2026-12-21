@@ -996,7 +996,11 @@ veranFinal_beeForm_state4:
 	call objectApplySpeed
 	ld e,Enemy.yh
 	ld a,(de)
+.ifdef INCREASED_ROOM_SIZES
+	cp LARGE_ROOM_HEIGHT<<4
+.else
 	cp (LARGE_ROOM_HEIGHT+1)<<4
+.endif
 	jr c,veranFinal_beeForm_animate
 
 	; Off screen

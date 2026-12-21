@@ -99,7 +99,9 @@
 	hFFB2				db	; $ffb2
 	hFFB3				db	; $ffb3
 
-	hMusicQueueHead			db	; $ffb4
+	; unused
+	hFFB4					db	; $ffb4
+
 	hMusicQueueTail			db	; $ffb5
 
 	; 0-3; when bit 7 is set, volume needs updating.

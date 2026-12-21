@@ -482,7 +482,7 @@ itemCode18:
 	ld h,>wRoomCollisions
 	ld (hl),$0f
 
-	; Save the old value of the tile to w3RoomLayoutBuffer
+	; Save the old value of the tile to w7RoomLayoutBuffer
 	ld e,Item.var32
 	ld a,l
 	ld (de),a

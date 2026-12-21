@@ -24,7 +24,7 @@ m_InteractionCode $95
 	.dw @substate2
 
 @substate0:
-	ld a,(wTmpcfc0.genericCutscene.cfd3)
+	ld a,(wTmpcfc0.shootingGallery.cfd3)
 	or a
 	ret z
 	call interactionIncSubstate
@@ -66,7 +66,7 @@ m_InteractionCode $95
 	ld c,$75
 +
 	xor a
-	ld (wTmpcfc0.genericCutscene.cfd3),a
+	ld (wTmpcfc0.shootingGallery.cfd3),a
 	ld e,Interaction.substate
 	ld (de),a
 	jp interactionSetPosition

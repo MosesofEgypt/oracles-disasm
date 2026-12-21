@@ -7,7 +7,7 @@ parseStaticObjects:
 @next:
 	ld c,e
 	ld a,(de)
-	or a
+	and $07
 	jr z,@noMatch
 
 	inc e
@@ -18,17 +18,10 @@ parseStaticObjects:
 	jr z,@foundRoom
 @noMatch:
 	ld a,c
-	add $08
+	add StaticObjectStruct.size
 	ld e,a
-.if defined(ROM_AGES) && !defined(ROM_COMBO)
-	cp <(wStaticObjects+_sizeof_wStaticObjects)
+	cp <wStaticObjectsEnd
 	jr c,@next
-.else
-	; NOTE: combo rom needs this check instead of size
-	;       check since the size overflows and becomes 0
-	or a
-	jr nz,@next
-.endif
 	ret
 
 @foundRoom:
@@ -37,7 +30,7 @@ parseStaticObjects:
 	bit 7,a
 	jr nz,@noMatch
 
-	and $7f
+	and $07
 	rst_jumpTable
 	.dw @end
 	.dw @end
@@ -45,10 +38,12 @@ parseStaticObjects:
 	.dw @interaction
 	.dw @enemy
 	.dw @part
+	.dw @end
+	.dw @end
 
 @end:
 	ld a,e
-	add $08
+	add StaticObjectStruct.size
 	ld e,a
 	jr @next
 
@@ -104,7 +99,7 @@ parseStaticObjects:
 	add Object.relatedObj1-Object.xh
 	ld l,a
 	ld a,e
-	and $f8
+	sub StaticObjectStruct.size-1
 	ld e,a
 	ldi (hl),a
 	ld (hl),d
@@ -142,8 +137,6 @@ loadStaticObjects_body:
 	dec b
 	jr nz,@copyLoop
 
-	inc e
-	inc e
 	inc e
 	jr @next
 

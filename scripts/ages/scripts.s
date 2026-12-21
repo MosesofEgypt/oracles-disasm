@@ -178,6 +178,7 @@ shootingGallery_fadeIntoGameWithSword:
 	asm15 {SCRIPTS_HELP}.shootingGallery_equipSword
 	asm15 clearAllItemsAndPutLinkOnGround
 	asm15 {SCRIPTS_HELP}.shootingGallery_initLinkPosition
+	wait 2
 	asm15 {SCRIPTS_HELP}.shootingGallery_setEntranceTiles, $02
 	wait 20
 	asm15 fadeinFromWhite
@@ -338,6 +339,7 @@ shootingGalleryScript_goronElderNpc:
 	asm15 {SCRIPTS_HELP}.shootingGallery_equipBiggoronSword
 	asm15 clearAllItemsAndPutLinkOnGround
 	asm15 {SCRIPTS_HELP}.shootingGallery_initLinkPosition
+	wait 2
 	asm15 {SCRIPTS_HELP}.shootingGallery_setEntranceTiles, $02
 	wait 20
 	asm15 fadeinFromWhite
@@ -421,8 +423,11 @@ shootingGalleryScript_goronElderNpc_gameDone:
 	asm15 fadeoutToWhite
 	checkpalettefadedone
 	asm15 {SCRIPTS_HELP}.shootingGallery_restoreEquips
+	wait 2
 	asm15 {SCRIPTS_HELP}.shootingGallery_setEntranceTiles, $00
+	wait 2
 	asm15 {SCRIPTS_HELP}.shootingGallery_removeAllTargets
+	wait 2
 	asm15 clearAllItemsAndPutLinkOnGround
 	asm15 {SCRIPTS_HELP}.shootingGallery_initLinkPositionAfterBiggoronGame
 

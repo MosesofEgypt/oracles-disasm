@@ -82,8 +82,8 @@ vblankRunBank4Function_b04:
 	ldh (R_VBK),a
 	ldi a,(hl)
 	ld e,a
-	ld b,$cd
-	ld d,$98
+	ld b,>wTmpVramBuffer
+	ld d,>VRAM_TILEMAP_0
 	ldi a,(hl)
 	ld h,(hl)
 	inc l

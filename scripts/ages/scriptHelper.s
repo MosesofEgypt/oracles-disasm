@@ -366,7 +366,7 @@ shootingGallery_equipBiggoronSword:
 	ld (hl),a
 
 ;;
-; Saves equipped items to $cfd7-wTmpcfc0.fallDownHoleEvent.cfd8, then equips new items.
+; Saves equipped items to wTmpcfc0.shootingGallery.savedXItem, then equips new items.
 
 ; @param	hFF8A	B-button item to equip
 ; @param	hFF8B	A-button item to equip
@@ -605,8 +605,11 @@ shootingGalleryScript_humanNpc_gameDone:
 	asm15 fadeoutToWhite
 	checkpalettefadedone
 	asm15 shootingGallery_restoreEquips
+	wait 2
 	asm15 shootingGallery_setEntranceTiles, $00
+	wait 2
 	asm15 shootingGallery_removeAllTargets
+	wait 2
 	asm15 clearAllItemsAndPutLinkOnGround
 	asm15 shootingGallery_initLinkPositionAfterGame
 
@@ -687,8 +690,11 @@ shootingGalleryScript_goronNpc_gameDone:
 	asm15 fadeoutToWhite
 	checkpalettefadedone
 	asm15 shootingGallery_restoreEquips
+	wait 2
 	asm15 shootingGallery_setEntranceTiles, $00
+	wait 2
 	asm15 shootingGallery_removeAllTargets
+	wait 2
 	asm15 clearAllItemsAndPutLinkOnGround
 	asm15 shootingGallery_initLinkPositionAfterGame
 

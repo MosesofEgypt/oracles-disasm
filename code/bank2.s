@@ -5403,6 +5403,7 @@ loadItemIconGfx:
 	jr nz,+
 		xor a
 	+
+	add <w4ItemIconGfxExt
 	ld e,a
 	ld a,d
 	; load third sprite
@@ -9733,7 +9734,7 @@ mapMenu_loadPopupData:
 +
 	; d/e: values to compare against wMapMenu.cursorIndex for when to shift the
 	; popup icon's position
-	ldde OVERWORD_MAP_POPUP_SHIFT_INDEX_Y<<4, OVERWORD_MAP_POPUP_SHIFT_INDEX_X
+	ldde OVERWORLD_MAP_POPUP_SHIFT_INDEX_Y<<4, OVERWORLD_MAP_POPUP_SHIFT_INDEX_X
 
 .if defined(ROM_SEASONS) || defined(ROM_COMBO)
 .if defined(ROM_COMBO)

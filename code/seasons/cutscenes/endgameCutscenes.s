@@ -2187,6 +2187,9 @@ disableLcdAndLoadRoom_body:
 	ld (wActiveRoom),a
 	call disableLcd
 	call clearScreenVariablesAndWramBank1
+	ld hl,wGrabbableObjectBuffer
+	ld b,wGrabbableObjectBufferEnd-wGrabbableObjectBuffer
+	call clearMemory
 	ld hl,wLinkInAir
 	ld b,wcce9-wLinkInAir
 	call clearMemory

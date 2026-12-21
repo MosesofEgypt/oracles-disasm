@@ -957,14 +957,14 @@ getRandomIndexFromProbabilityDistribution:
 	jr -
 
 ;;
-; @param	b	# of bytes to clear
+; @param	b	# of bytes to clear ($00 counts as $100)
 ; @param	hl	Memory to clear
 clearMemory:
 	xor a
 
 ;;
 ; @param	a	Value to fill memory with
-; @param	b	# of bytes to fill
+; @param	b	# of bytes to fill ($00 counts as $100)
 ; @param	hl	Memory to fill
 fillMemory:
 	ldi (hl),a
@@ -973,14 +973,14 @@ fillMemory:
 	ret
 
 ;;
-; @param	bc	# of bytes to clear
+; @param	bc	# of bytes to clear ($0000 counts as $10000)
 ; @param	hl	Memory to clear
 clearMemoryBc:
 	xor a
 
 ;;
 ; @param	a	Value to fill memory with
-; @param	bc	# of bytes to fill
+; @param	bc	# of bytes to fill ($0000 counts as $10000)
 ; @param	hl	Memory to fill
 fillMemoryBc:
 	ld e,a
@@ -1360,6 +1360,17 @@ _queueDmaTransfer:
 	ld h,wVBlankFunctionQueue>>8
 	ldh a,(<hVBlankFunctionQueueTail)
 	ld l,a
+	add $08
+	cp <wVBlankFunctionQueueEnd+1
+	jr c,+
+	; buffer will overflow. either panic or drop this queue request
+	.ifdef DEBUG_PANIC_ON_DMA_BUFFER_OVERFLOW
+		panic
+	.else
+		pop hl
+		ret
+	.endif
+	+
 	ld a,(vblankDmaFunctionOffset)
 	ldi (hl),a
 	ld a,c
@@ -3181,12 +3192,14 @@ playSound:
 	ret nz
 
 	ldh a,(<hMusicQueueTail)
+	add <wMusicQueue
 	ld l,a
 	ld a,h
 	ld h,>wMusicQueue
 	ldi (hl),a
 	ld a,l
-	and $af
+	sub <wMusicQueue
+	and $0f
 	ldh (<hMusicQueueTail),a
 	ret
 
@@ -3240,9 +3253,7 @@ disableTimer:
 enableTimer:
 	xor a
 	ldh (R_TAC),a
-	ld a,<wMusicQueue
 	ldh (<hMusicQueueTail),a
-	ldh (<hMusicQueueHead),a
 	ldh a,(R_KEY1)
 	rlca
 	ld a,$77
@@ -3311,20 +3322,20 @@ timerInterrupt:
 	+
 
 	ldh a,(<hMusicQueueTail)
-	ld b,a
-	ldh a,(<hMusicQueueHead)
-	cp b
+	or a
 	jr z,+
-		ld h,>wMusicQueue
+		ld b,a
+		ld hl,wMusicQueue
 		-
-			ld l,a
 			ldi a,(hl)
 			call audio.b39_playSound
 			ld a,l
-			and $af
+			sub <wMusicQueue
+			and $0f
 			cp b
 			jr nz,-
-		ldh (<hMusicQueueHead),a
+		xor a
+		ldh (<hMusicQueueTail),a
 	+
 	call audio.b39_updateSound
 	ld hl,hAudioAndTimerControl
@@ -4499,8 +4510,8 @@ func_131f:
 	or a
 	jr z,+
 
-	callab tilesets.func_04_6ed1
-	callab tilesets.func_04_6f31
+	callab tilesets.copyW2RoomLayoutAndCollisionToW1
+	callab tilesets.copyW6TilemapAndAttrsToW3
 	ld a,UNCMP_GFXH_30
 	call loadUncompressedGfxHeader
 	jr ++
@@ -4724,10 +4735,10 @@ setTileInRoomLayoutBuffer:
 .endif
 	ldh a,(R_SVBK)
 	push af
-	ld a,:w3RoomLayoutBuffer
+	ld a,:w7RoomLayoutBuffer
 	ldh (R_SVBK),a
 	ld a,b
-	ld b,>w3RoomLayoutBuffer
+	ld b,>w7RoomLayoutBuffer
 	ld (bc),a
 	pop af
 	ldh (R_SVBK),a
@@ -5068,9 +5079,9 @@ _complexCollision:
 ;;
 ; Get tile collision value from buffer in bank 3, not wRoomCollisions
 retrieveTileCollisionValue:
-	ld h,>w3TileCollisions
+	ld h,>w2TileCollisions
 	ld l,a
-	ld a,:w3TileCollisions
+	ld a,:w2TileCollisions
 	ldh (R_SVBK),a
 	ld l,(hl)
 	xor a
@@ -5079,11 +5090,11 @@ retrieveTileCollisionValue:
 	ret
 
 ;;
-; Load data into wRoomCollisions based on wRoomLayout and w3TileCollisions
+; Load data into wRoomCollisions based on wRoomLayout and w2TileCollisions
 loadRoomCollisions:
-	ld a,:w3TileCollisions
+	ld a,:w2TileCollisions
 	ldh (R_SVBK),a
-	ld d,>w3TileCollisions
+	ld d,>w2TileCollisions
 	ld hl,wRoomLayout
 	ld b,LARGE_ROOM_HEIGHT*$10
 -
@@ -5163,11 +5174,11 @@ backwardsSearch:
 	ret
 
 ;;
-; Gets the collision data for the tile at c based on w3RoomLayoutBuffer (so, the original
+; Gets the collision data for the tile at c based on w7RoomLayoutBuffer (so, the original
 ; room layout?)
 ;
 ; @param[in]	a	Position of tile
-; @param[out]	a	Tile value from w3RoomLayoutBuffer
+; @param[out]	a	Tile value from w7RoomLayoutBuffer
 ; @param[out]	b	The tile's collision value
 ; @param[out]	c	Position of tile (passed in as A)
 ; @param[out]	cflag	Set carry flag if the tile's collision value is between $1 and $f
@@ -5179,15 +5190,15 @@ getTileIndexFromRoomLayoutBuffer:
 getTileIndexFromRoomLayoutBuffer_paramC:
 	ldh a,(R_SVBK)
 	push af
-	ld a,:w3RoomLayoutBuffer
+	ld a,:w7RoomLayoutBuffer
 	ldh (R_SVBK),a
-	ld b,>w3RoomLayoutBuffer
+	ld b,>w7RoomLayoutBuffer
 	ld a,(bc)
 	ld e,a
-	ld a,:w3TileCollisions
+	ld a,:w2TileCollisions
 	ldh (R_SVBK),a
 	ld l,e
-	ld h,>w3TileCollisions
+	ld h,>w2TileCollisions
 	ld b,(hl)
 	pop af
 	ldh (R_SVBK),a
@@ -6561,6 +6572,7 @@ objectCheckCollidedWithLink_notDeadAndNotGrabbing:
 	ld a,(wLinkGrabState)
 	and $be
 	ret nz
+	jr objectCheckCollidedWithLink_notDead
 
 ;;
 objectCheckCollidedWithLink_onGround:
@@ -8213,12 +8225,6 @@ objectDelete_de:
 ; @param[out]	a	$01 if water, $02 if hole, $04 if lava
 ; @param[out]	cflag	Set if Link is on one of the above tiles.
 checkLinkIsOverHazard:
-	ld a,(wLinkObjectIndex)
-	ld d,a
-	ldh (<hActiveObject),a
-	xor a
-	ldh (<hActiveObjectType),a
-
 	ld e,SpecialObject.id
 	ld a,(de)
 	sub SPECIALOBJECT_DIMITRI
@@ -8226,7 +8232,30 @@ checkLinkIsOverHazard:
 
 	push bc
 	push hl
+	ldh a,(<hActiveObject)
+	ld c,a
+	ldh a,(<hActiveObjectType)
+	ld b,a
+	push bc
+
+	ld a,(wLinkObjectIndex)
+	ld d,a
+	ldh (<hActiveObject),a
+	xor a
+	ldh (<hActiveObjectType),a
+
 	call objectCheckIsOverHazard
+	; NOTE: saving and restoring hActiveObject* so this function
+	;       can be called during updates to other object types
+	ld h,a
+	pop bc
+	ld a,c
+	ldh (<hActiveObject),a
+	ld a,b
+	ldh (<hActiveObjectType),a
+
+	ld a,h
+
 	pop hl
 	pop bc
 .ifdef LAVA_SWIMMING_RING
@@ -11916,19 +11945,19 @@ clearStaticObjects:
 	jp clearMemory
 
 ;;
-; Search wStaticObjects to find a slot (8 bytes) which is unused.
+; Search wStaticObjects to find a slot which is unused.
 ;
 ; @param[out]	hl	Address of free slot (if successful)
 ; @param[out]	zflag	Set on success
 findFreeStaticObjectSlot:
 	ld hl,wStaticObjects
-	ld b,$08
+	ld b,STATIC_OBJECT_COUNT
 --
 	ld a,(hl)
 	or a
 	ret z
 
-	ld a,$08
+	ld a,StaticObjectStruct.size
 	add l
 	ld l,a
 	dec b
@@ -11958,8 +11987,8 @@ objectDeleteRelatedObj1AsStaticObject:
 	dec e
 	ld (de),a
 
-	; Delete the related object (only 8 bytes since it's a static object)
-	ld e,$08
+	; Delete the related object (only 6 bytes since it's a static object)
+	ld e,StaticObjectStruct.size
 --
 	ldi (hl),a
 	dec e
@@ -13270,7 +13299,9 @@ loadTilesetLayout:
 	call copyMemoryBc
 
 	; Copy collision data (stored immediately after mapping data)
-	ld de,w3TileCollisions
+	ld a,:w2TileCollisions
+	ldh (<R_SVBK),a
+	ld de,w2TileCollisions
 	ld b,$00
 	call copyMemory
 
@@ -13540,12 +13571,12 @@ loadTilesetAndRoomLayout:
 	callfrombank0 roomTileChanges.applyAllTileSubstitutions
 .endif
 
-	; Copy wRoomLayout to w3RoomLayoutBuffer
-	ld a,:w3RoomLayoutBuffer
+	; Copy wRoomLayout to w7RoomLayoutBuffer
+	ld a,:w7RoomLayoutBuffer
 	ldh (R_SVBK),a
-	ld hl,w3RoomLayoutBuffer
+	ld hl,w7RoomLayoutBuffer
 	ld de,wRoomLayout
-	ld b,_sizeof_wRoomLayout
+	ld b,(_sizeof_wRoomLayout)&$ff
 	call copyMemoryReverse
 
 	xor a
@@ -13587,7 +13618,7 @@ loadTilesetAndRoomLayout:
 ; function to enable that.
 loadRoomLayout:
 	ld hl,wRoomLayout
-	ld b,(LARGE_ROOM_HEIGHT+1)*16
+	ld b,((LARGE_ROOM_HEIGHT+1)*16)&$ff
 	call clearMemory
 .ifdef ENABLE_TILE_CHECK_OPTIMIZATIONS
 	call markTerrainEffectFlagsDirty
@@ -14007,7 +14038,7 @@ getTileMappingData:
 .endif
 
 	pop de
-	ld a,(wEnemyPlacement.cec4)
+	ld a,(wTmpcec0+4)
 	ld b,a
 	ld a,(wTmpcec0)
 	ld c,a
@@ -14021,6 +14052,20 @@ setHlToTileMappingDataPlusATimes8:
 	ld hl,w3TileMappingData
 	add hl,bc
 	ret
+
+
+.if defined(ROM_AGES) || defined(ROM_COMBO)
+;;
+; Calls "setTile" and "setTileInRoomLayoutBuffer".
+;
+; @param	a	New tile index
+; @param	c	Position of tile to change
+setTileInAllBuffers:
+	ld e,a
+	ld b,a
+	call setTileInRoomLayoutBuffer
+	ld a,e
+.endif
 
 ;;
 ; Sets tile 'c' to the value of 'a'.
@@ -14066,21 +14111,6 @@ setTile:
 	ldh (R_SVBK),a
 	or h
 	ret
-
-
-.if defined(ROM_AGES) || defined(ROM_COMBO)
-;;
-; Calls "setTile" and "setTileInRoomLayoutBuffer".
-;
-; @param	a	New tile index
-; @param	c	Position of tile to change
-setTileInAllBuffers:
-	ld e,a
-	ld b,a
-	call setTileInRoomLayoutBuffer
-	ld a,e
-	jp setTile
-.endif
 
 ;;
 ; Mixes two tiles together by using some subtiles from one, and some subtiles from the

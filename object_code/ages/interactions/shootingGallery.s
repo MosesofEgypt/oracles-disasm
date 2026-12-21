@@ -436,43 +436,54 @@ shootingGallery_targetPositions_biggoron:
 	.db $21 $12 $03 $23 $14 $15 $06 $26 $17 $28
 
 
+
+.define BLUE  TILEINDEX_BASEBALL_BLUE
+.define FAIRY TILEINDEX_BASEBALL_FAIRY
+.define RED   TILEINDEX_BASEBALL_RED
+.define IMP   TILEINDEX_BASEBALL_IMP
+
 ; These are the possible layouts of the tiles for the respective shooting gallery games.
 ; (One layout per line.)
 shootingGallery_targetTiles_lynna:
-	.db $d9 $dc $d9 $d9 $dc $d8 $d9 $d9 $dc $d9
-	.db $dc $d9 $d9 $d8 $d9 $dc $dc $d9 $dc $d9
-	.db $d9 $dc $d9 $dc $d7 $d9 $dc $d9 $d9 $d9
-	.db $d9 $d9 $dc $d9 $d8 $d9 $dc $d8 $d9 $d9
-	.db $dc $d8 $d9 $d9 $dc $d9 $d9 $dc $d9 $dc
-	.db $d9 $d7 $d9 $d9 $d9 $d9 $d7 $d9 $d9 $d9
-	.db $dc $dc $d9 $d9 $dc $d9 $d9 $d8 $d9 $d9
-	.db $d9 $d9 $dc $d7 $d9 $d8 $d9 $d8 $d9 $d9
-	.db $d9 $d9 $dc $d9 $d9 $dc $d9 $d9 $dc $dc
-	.db $dc $d9 $d9 $d9 $d8 $d9 $dc $d9 $d9 $d9
+	.db BLUE  RED   BLUE  BLUE  RED   IMP   BLUE  BLUE  RED   BLUE
+	.db RED   BLUE  BLUE  IMP   BLUE  RED   RED   BLUE  RED   BLUE
+	.db BLUE  RED   BLUE  RED   FAIRY BLUE  RED   BLUE  BLUE  BLUE
+	.db BLUE  BLUE  RED   BLUE  IMP   BLUE  RED   IMP   BLUE  BLUE
+	.db RED   IMP   BLUE  BLUE  RED   BLUE  BLUE  RED   BLUE  RED
+	.db BLUE  FAIRY BLUE  BLUE  BLUE  BLUE  FAIRY BLUE  BLUE  BLUE
+	.db RED   RED   BLUE  BLUE  RED   BLUE  BLUE  IMP   BLUE  BLUE
+	.db BLUE  BLUE  RED   FAIRY BLUE  IMP   BLUE  IMP   BLUE  BLUE
+	.db BLUE  BLUE  RED   BLUE  BLUE  RED   BLUE  BLUE  RED   RED
+	.db RED   BLUE  BLUE  BLUE  IMP   BLUE  RED   BLUE  BLUE  BLUE
 
 shootingGallery_targetTiles_goron:
-	.db $d9 $dc $d9 $d9 $d9 $d8 $d9 $d9 $dc $d9
-	.db $dc $d9 $d9 $d8 $d9 $dc $d7 $d9 $dc $d9
-	.db $d9 $dc $d9 $dc $d7 $d9 $d9 $dc $d9 $d9
-	.db $d9 $d9 $dc $d9 $d8 $d9 $dc $d7 $d9 $d9
-	.db $dc $d9 $d9 $d9 $d8 $d9 $d9 $dc $d9 $dc
-	.db $d9 $dc $d9 $d9 $d9 $dc $d9 $d7 $d8 $d9
-	.db $dc $d9 $d9 $d9 $dc $d9 $d9 $dc $d9 $d9
-	.db $d9 $d9 $dc $d7 $d9 $d8 $d9 $d8 $d9 $d9
-	.db $d9 $d9 $dc $d9 $d9 $dc $d8 $d9 $dc $d9
-	.db $dc $d9 $d9 $dc $d9 $d9 $dc $d9 $d9 $dc
+	.db BLUE  RED   BLUE  BLUE  BLUE  IMP   BLUE  BLUE  RED   BLUE
+	.db RED   BLUE  BLUE  IMP   BLUE  RED   FAIRY BLUE  RED   BLUE
+	.db BLUE  RED   BLUE  RED   FAIRY BLUE  BLUE  RED   BLUE  BLUE
+	.db BLUE  BLUE  RED   BLUE  IMP   BLUE  RED   FAIRY BLUE  BLUE
+	.db RED   BLUE  BLUE  BLUE  IMP   BLUE  BLUE  RED   BLUE  RED
+	.db BLUE  RED   BLUE  BLUE  BLUE  RED   BLUE  FAIRY IMP   BLUE
+	.db RED   BLUE  BLUE  BLUE  RED   BLUE  BLUE  RED   BLUE  BLUE
+	.db BLUE  BLUE  RED   FAIRY BLUE  IMP   BLUE  IMP   BLUE  BLUE
+	.db BLUE  BLUE  RED   BLUE  BLUE  RED   IMP   BLUE  RED   BLUE
+	.db RED   BLUE  BLUE  RED   BLUE  BLUE  RED   BLUE  BLUE  RED
 
 shootingGallery_targetTiles_biggoron:
-	.db $d9 $d9 $dc $d7 $d9 $dc $d9 $d9 $d8 $dc
-	.db $d9 $dc $d9 $d9 $d9 $d8 $dc $d9 $d9 $d8
-	.db $d9 $d9 $d7 $dc $dc $d9 $dc $d9 $d9 $dc
-	.db $d9 $d9 $dc $d9 $d8 $d9 $dc $d7 $d9 $d9
-	.db $dc $d9 $d9 $dc $d9 $dc $dc $d9 $d9 $d8
-	.db $d9 $dc $d9 $d9 $dc $d7 $dc $d9 $d9 $d9
-	.db $d9 $d9 $d8 $d9 $dc $dc $d7 $d9 $d9 $dc
-	.db $d9 $dc $d9 $dc $d9 $d8 $d9 $dc $dc $dc
-	.db $dc $d9 $dc $d9 $d9 $dc $d9 $d8 $d9 $d7
-	.db $d9 $d9 $d7 $d8 $dc $dc $d9 $dc $d9 $d9
+	.db BLUE  BLUE  RED   FAIRY BLUE  RED   BLUE  BLUE  IMP   RED
+	.db BLUE  RED   BLUE  BLUE  BLUE  IMP   RED   BLUE  BLUE  IMP
+	.db BLUE  BLUE  FAIRY RED   RED   BLUE  RED   BLUE  BLUE  RED
+	.db BLUE  BLUE  RED   BLUE  IMP   BLUE  RED   FAIRY BLUE  BLUE
+	.db RED   BLUE  BLUE  RED   BLUE  RED   RED   BLUE  BLUE  IMP
+	.db BLUE  RED   BLUE  BLUE  RED   FAIRY RED   BLUE  BLUE  BLUE
+	.db BLUE  BLUE  IMP   BLUE  RED   RED   FAIRY BLUE  BLUE  RED
+	.db BLUE  RED   BLUE  RED   BLUE  IMP   BLUE  RED   RED   RED
+	.db RED   BLUE  RED   BLUE  BLUE  RED   BLUE  IMP   BLUE  FAIRY
+	.db BLUE  BLUE  FAIRY IMP   RED   RED   BLUE  RED   BLUE  BLUE
+
+.undefine BLUE
+.undefine FAIRY
+.undefine RED
+.undefine IMP
 
 ;;
 shootingGallery_createPuffAtEachTargetPosition:

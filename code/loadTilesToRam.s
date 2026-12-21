@@ -6,7 +6,7 @@ generateW3VramTilesAndAttributes:
 	ldh (R_SVBK),a
 	ld hl,wRoomLayout
 	ld de,w3VramTiles
-	ld c,$0b
+	ld c,LARGE_ROOM_HEIGHT
 ---
 	ld b,$10
 --
@@ -161,6 +161,13 @@ getVramSubtileAddressOfTile:
 	.dw w3VramTiles+$200
 	.dw w3VramTiles+$240
 	.dw w3VramTiles+$280
+.ifdef INCREASED_ROOM_SIZES
+	.dw w3VramTiles+$2c0
+	.dw w3VramTiles+$300
+	.dw w3VramTiles+$340
+	.dw w3VramTiles+$380
+	.dw w3VramTiles+$3c0
+.endif
 
 ;;
 ; Called from "setInterleavedTile" in bank 0.
@@ -287,6 +294,17 @@ queueTileWriteAtVBlank:
 	; Add a command to the vblank queue.
 	ldh a,(<hVBlankFunctionQueueTail)
 	ld l,a
+	add $0d
+	cp <wVBlankFunctionQueueEnd+1
+	jr c,+
+	; buffer will overflow. either panic or drop this queue request
+	.ifdef DEBUG_PANIC_ON_DMA_BUFFER_OVERFLOW
+		panic
+	.else
+		pop hl
+		ret
+	.endif
+	+
 	ld h,>wVBlankFunctionQueue
 	ld a,(vblankCopyTileFunctionOffset)
 	ldi (hl),a

@@ -10,6 +10,11 @@
 ;.define DEBUG_SECTION_PRINTOUT
 ;.define I_LIKE_BIG_ROMS_AND_I_CANNOT_LIE
 
+; causes game to go into a panic loop if the size
+; the vblank function queue would be overflowed.
+; queue requests will be dropped otherwise.
+;.define DEBUG_PANIC_ON_DMA_BUFFER_OVERFLOW
+
 ; displays fps in rupee counter
 ;.define DEBUG_FPS_DISPLAY
 
@@ -22,6 +27,10 @@
 
 ; number of frames to clock the FPS at
 .define FPS_INTERVAL 30
+
+; bumps large the room size to 15x15, but requires remaking rooms
+; NOTE: this isn't fully implemented yet, so don't expect much
+;.define INCREASED_ROOM_SIZES
 
 .ifdef ENABLE_FULL_REDUX
 	; if ENABLE_FULL_REDUX is enabled, the options below will

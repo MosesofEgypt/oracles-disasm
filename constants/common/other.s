@@ -2,90 +2,95 @@
 ; LARGE_ROOM_WIDTH/LARGE_ROOM_HEIGHT shouldn't be increased because it could overflow into
 ; buffers used immediately after the room layout in RAM.
 .define LARGE_ROOM_WIDTH	$0f
-.define LARGE_ROOM_HEIGHT	$0b
+.ifdef INCREASED_ROOM_SIZES
+	.define LARGE_ROOM_HEIGHT	$0f
+.else
+	.define LARGE_ROOM_HEIGHT	$0b
+.endif
 .define SMALL_ROOM_WIDTH	$0a
 .define SMALL_ROOM_HEIGHT	$08
 
-; Screen size (in 16x16 tiles, not accounting for status bar) (same as small rooms)
-.define SCREEN_WIDTH		$0a
-.define SCREEN_HEIGHT		$08
-
-; Amount used for heart refills (great fairy)
-.ifdef ENABLE_DOUBLE_HEART_CAP
-.define MAX_LINK_HEALTH		$80
-.else
-.define MAX_LINK_HEALTH		$40
-.endif
-
 ; Overworld size
-.if defined(ROM_COMBO)
-	.define OVERWORLD_WIDTH_AGES		14
-	.define OVERWORLD_HEIGHT_AGES		14
-	.define OVERWORLD_WIDTH_SEASONS		16
-	.define OVERWORLD_HEIGHT_SEASONS	16
+.define OVERWORLD_WIDTH_AGES		14
+.define OVERWORLD_HEIGHT_AGES		14
+.define OVERWORLD_WIDTH_SEASONS		16
+.define OVERWORLD_HEIGHT_SEASONS	16
 
-	.define OVERWORLD_MAP_START_X_AGES		3
-	.define OVERWORLD_MAP_START_Y_AGES		2
-	.define OVERWORLD_MAP_START_X_SEASONS	2
-	.define OVERWORLD_MAP_START_Y_SEASONS	1
-
-	.define OVERWORD_MAP_POPUP_SHIFT_INDEX_X	8
-	.define OVERWORD_MAP_POPUP_SHIFT_INDEX_Y	8
-
+.if defined(ROM_AGES) || defined(ROM_COMBO)
+	; using the higher of the 2 values to pad RAM offsets for combo rom
+	.define NUM_DUNGEONS		$10
+.else
+	.define NUM_DUNGEONS		$0c
+.endif
+.if defined(ROM_SEASONS) || defined(ROM_COMBO)
 	; Subrosia size (seasons only)
 	.define SUBROSIA_WIDTH	11
 	.define SUBROSIA_HEIGHT	8
+.endif
 
-	.define SUBROSIA_MAP_START_X	4
-	.define SUBROSIA_MAP_START_Y	5
+.if defined(ROM_AGES)
+	.define STATIC_OBJECT_COUNT	$08
+.else
+	.define STATIC_OBJECT_COUNT	$10
+.endif
 
-	.define SUBROSIA_MAP_POPUP_SHIFT_INDEX_X	5
-	.define SUBROSIA_MAP_POPUP_SHIFT_INDEX_Y	4
 
-	; using the higher of the 2 values to pad RAM offsets to the same values
-	.define NUM_DUNGEONS		$10
-	.define NUM_DUNGEONS_DIV_8	2
-.elif defined(ROM_AGES) ; Ages only
-	.define OVERWORLD_WIDTH		14
-	.define OVERWORLD_HEIGHT	14
+; NOTE: Values between here and next NOTE are autocalculated or hardcoded.
+;       Don't touch them unless you know what you're doing.
+.define SCREEN_TILE_WIDTH	20
+.define SCREEN_TILE_HEIGHT	18
+
+; Screen size (in 16x16 tiles, not accounting for status bar) (same as small rooms)
+.define SCREEN_WIDTH		SCREEN_TILE_WIDTH>>1
+.define SCREEN_HEIGHT		(SCREEN_TILE_HEIGHT>>1)-1 ; subtract status bar tiles
+
+.define MAX_OVERWORLD_SIZE	16
+
+.if defined(ROM_SEASONS) || defined(ROM_COMBO)
+	; The starting X/Y positions of the tile grid on the map screen
+	; NOTE: using math here to ensure it stays centered
+	.define SUBROSIA_MAP_START_X	(SCREEN_TILE_WIDTH-SUBROSIA_WIDTH)>>1
+	.define SUBROSIA_MAP_START_Y	(SCREEN_TILE_HEIGHT-SUBROSIA_HEIGHT)>>1
+
+	.define SUBROSIA_MAP_POPUP_SHIFT_INDEX_X	SUBROSIA_WIDTH>>1
+	.define SUBROSIA_MAP_POPUP_SHIFT_INDEX_Y	SUBROSIA_HEIGHT>>1
+.endif
+
+.if !defined(ROM_COMBO)
+	.if defined(ROM_AGES)
+		.define OVERWORLD_WIDTH		OVERWORLD_WIDTH_AGES
+		.define OVERWORLD_HEIGHT	OVERWORLD_HEIGHT_AGES
+	.elif defined(ROM_SEASONS)
+		.define OVERWORLD_WIDTH		OVERWORLD_WIDTH_SEASONS
+		.define OVERWORLD_HEIGHT	OVERWORLD_HEIGHT_SEASONS
+	.endif
 
 	; The starting X/Y positions of the tile grid on the map screen
-	.define OVERWORLD_MAP_START_X	3
-	.define OVERWORLD_MAP_START_Y	2
-
-	; The first index at which to move popups on the map screen to the opposite side
-	; of the screen. Ie. when cursor X is from 0-7 it's on the right; from 8-15 it's
-	; on the left.
-	.define OVERWORD_MAP_POPUP_SHIFT_INDEX_X	8
-	.define OVERWORD_MAP_POPUP_SHIFT_INDEX_Y	8
-
-	.define NUM_DUNGEONS		$10
-	.define NUM_DUNGEONS_DIV_8	2 ; Above value divided by 8, rounded up
-
-.else
-	.define OVERWORLD_WIDTH		16
-	.define OVERWORLD_HEIGHT	16
-
-	; The starting X/Y positions of the tile grid on the map screen.
-	.define OVERWORLD_MAP_START_X	2
-	.define OVERWORLD_MAP_START_Y	1
-
-	.define OVERWORD_MAP_POPUP_SHIFT_INDEX_X	8
-	.define OVERWORD_MAP_POPUP_SHIFT_INDEX_Y	8
-
-	; Subrosia size (seasons only)
-	.define SUBROSIA_WIDTH	11
-	.define SUBROSIA_HEIGHT	8
-
-	.define SUBROSIA_MAP_START_X	4
-	.define SUBROSIA_MAP_START_Y	5
-
-	.define SUBROSIA_MAP_POPUP_SHIFT_INDEX_X	5
-	.define SUBROSIA_MAP_POPUP_SHIFT_INDEX_Y	4
-
-	.define NUM_DUNGEONS		$0c
-	.define NUM_DUNGEONS_DIV_8	2 ; Above value divided by 8, rounded up
+	; NOTE: using math here to ensure it stays centered
+	.define OVERWORLD_MAP_START_X	(SCREEN_TILE_WIDTH-OVERWORLD_WIDTH)>>1
+	.define OVERWORLD_MAP_START_Y	(SCREEN_TILE_HEIGHT-OVERWORLD_HEIGHT)>>1
 .endif
+
+; The first index at which to move popups on the map screen to the opposite side
+; of the screen. Ie. when cursor X is from 0-7 it's on the right; from 8-15 it's
+; on the left.
+.define OVERWORLD_MAP_POPUP_SHIFT_INDEX_X	MAX_OVERWORLD_SIZE>>1
+.define OVERWORLD_MAP_POPUP_SHIFT_INDEX_Y	MAX_OVERWORLD_SIZE>>1
+
+.define OVERWORLD_MAP_START_X_AGES		(SCREEN_TILE_WIDTH-OVERWORLD_WIDTH_AGES)>>1
+.define OVERWORLD_MAP_START_Y_AGES		(SCREEN_TILE_HEIGHT-OVERWORLD_HEIGHT_AGES)>>1
+.define OVERWORLD_MAP_START_X_SEASONS	(SCREEN_TILE_WIDTH-OVERWORLD_WIDTH_SEASONS)>>1
+.define OVERWORLD_MAP_START_Y_SEASONS	(SCREEN_TILE_HEIGHT-OVERWORLD_HEIGHT_SEASONS)>>1
+
+.define NUM_DUNGEONS_DIV_8	(NUM_DUNGEONS+7)>>3
+; NOTE: Values between here and previous NOTE are autocalculated or hardcoded.
+;       Don't touch them unless you know what you're doing.
+
+.assert OVERWORLD_WIDTH_AGES <= MAX_OVERWORLD_SIZE
+.assert OVERWORLD_HEIGHT_AGES <= MAX_OVERWORLD_SIZE
+.assert OVERWORLD_WIDTH_SEASONS <= MAX_OVERWORLD_SIZE
+.assert OVERWORLD_HEIGHT_SEASONS <= MAX_OVERWORLD_SIZE
+
 
 ; First 4 map groups are small
 .define NUM_SMALL_GROUPS	$04
@@ -98,6 +103,13 @@
 .define SCROLLMODE_08		$08
 
 .define NUM_GASHA_SPOTS		$10
+
+; Amount used for heart refills (great fairy)
+.ifdef ENABLE_DOUBLE_HEART_CAP
+.define MAX_LINK_HEALTH		$80
+.else
+.define MAX_LINK_HEALTH		$40
+.endif
 
 ; Number of items the inventory can hold (not including A and B buttons)
 .define INVENTORY_CAPACITY	$10

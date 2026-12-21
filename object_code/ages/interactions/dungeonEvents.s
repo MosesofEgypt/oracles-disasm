@@ -616,9 +616,9 @@ interaction21_subid17:
 	ret nz
 
 	; Retrieve whatever tile was there before the chest
-	ld a,:w3RoomLayoutBuffer
+	ld a,:w7RoomLayoutBuffer
 	ldh (R_SVBK),a
-	ld b,>w3RoomLayoutBuffer
+	ld b,>w7RoomLayoutBuffer
 	ld a,(bc)
 	ld l,a
 	xor a

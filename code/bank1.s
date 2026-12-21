@@ -66,13 +66,13 @@ initializeRoomBoundaryAndLoadAnimations:
 	add a
 	add a
 	add a
-	ld (wMaxCameraY),a
+	ld (wMaxCameraX),a
 	ld a,(wRoomHeight)
 	sub 16
 	add a
 	add a
 	add a
-	ld (wMaxCameraX),a
+	ld (wMaxCameraY),a
 	call calculateRoomEdge
 	jp loadTilesetAnimation
 
@@ -444,8 +444,8 @@ updateCameraPosition:
 +
 	cp (LARGE_ROOM_HEIGHT-SCREEN_HEIGHT)*16
 	jr c,+
-	ld a,(LARGE_ROOM_HEIGHT-SCREEN_HEIGHT)*16
-+
+		ld a,(LARGE_ROOM_HEIGHT-SCREEN_HEIGHT)*16
+	+
 	call @updateComponent
 
 	; Update X
@@ -500,7 +500,7 @@ calculateCameraPosition:
 	jr nc,+
 	xor a
 +
-	ld hl,wMaxCameraX
+	ld hl,wMaxCameraY
 	cp (hl)
 	jr c,+
 	ld a,(hl)
@@ -512,7 +512,7 @@ calculateCameraPosition:
 	jr nc,+
 	xor a
 +
-	ld hl,wMaxCameraY
+	ld hl,wMaxCameraX
 	cp (hl)
 	jr c,+
 	ld a,(hl)
@@ -1077,7 +1077,7 @@ screenTransitionState5Substate2:
 	inc (hl)
 
 	; Calculate how many more columns state 3 needs to draw
-	ld a,(wMaxCameraY)
+	ld a,(wMaxCameraX)
 	swap a
 	rlca
 	ld (wScreenScrollCounter),a
@@ -1179,13 +1179,24 @@ incrementScreenScrollRowVars:
 addFunctionsToVBlankQueue:
 	ld b,a
 	ld c,$01
-	ld e,$60
+	ld e,<wTmpVramBuffer+$20
 	call @locFunc
 	ld c,$00
-	ld e,$40
+	ld e,<wTmpVramBuffer
 @locFunc:
 	ldh a,(<hVBlankFunctionQueueTail)
 	ld l,a
+	add $05
+	cp <wVBlankFunctionQueueEnd+1
+	jr c,+
+	; buffer will overflow. either panic or drop this queue request
+	.ifdef DEBUG_PANIC_ON_DMA_BUFFER_OVERFLOW
+		panic
+	.else
+		pop hl
+		ret
+	.endif
+	+
 	ld h,>wVBlankFunctionQueue
 	ld a,(vblankRunBank4FunctionOffset)
 	ldi (hl),a
@@ -1300,7 +1311,7 @@ screenTransitionState5Substate1:
 	inc (hl)
 
 	; Calculate how many more rows state 3 needs to draw
-	ld a,(wMaxCameraX)
+	ld a,(wMaxCameraY)
 	swap a
 	rlca
 	ld (wScreenScrollCounter),a
@@ -1408,7 +1419,7 @@ screenTransitionState5Substate1:
 	and $18
 	rlca
 	swap a
-	add $98
+	add >VRAM_TILEMAP_0
 	ld d,a
 
 	ld a,b
@@ -2062,6 +2073,9 @@ checkUpdateFollowingLinkObject:
 ; Clears memory from cc5c-cce9, initializes wLinkObjectIndex, focuses camera on Link...
 ;
 clearMemoryOnScreenReload:
+	ld hl,wGrabbableObjectBuffer
+	ld b,wGrabbableObjectBufferEnd-wGrabbableObjectBuffer
+	call clearMemory
 	ld hl,wLinkInAir
 	ld b,wcce9-wLinkInAir
 	call clearMemory
@@ -4467,7 +4481,7 @@ updateAzuchu:
 
 	; only run every few frames to prevent lag
 	ld a,(wFrameCounter)
-	and $0f
+	;and $0f
 	ret nz
 
 	; if link is disabled, don't spawn azuchu
@@ -5298,7 +5312,11 @@ calculateRoomEdge:
 	ld a,(wRoomIsLarge)
 	or a
 	jr z,+
+.ifdef INCREASED_ROOM_SIZES
+	ldbc (LARGE_ROOM_HEIGHT*16+$0f), LARGE_ROOM_WIDTH*16
+.else
 	ldbc (LARGE_ROOM_HEIGHT+1)*16, LARGE_ROOM_WIDTH*16
+.endif
 +
 	ld hl,wRoomEdgeY
 	ld (hl),b

@@ -272,7 +272,7 @@ for tileset in sorted(tilesetHeaders, key=lambda x: x.addr):
                 outFile.write('  ')
             dest = td.dest&0xfff0
             if dest == 0xdb00:
-                destString = 'w3TileCollisions    '
+                destString = 'w2TileCollisions    '
             elif dest == 0xdc00:
                 destString = 'w3TileMappingIndices'
             else:

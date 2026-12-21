@@ -4,26 +4,26 @@
 ; ==================================================================================================
 m_PartCode $38
 	jr z,@normalStatus
-	ld e,$ea
+	ld e,Part.var2a
 	ld a,(de)
 	cp $80
 	jp z,partDelete
 	ld h,d
-	ld l,$c4
+	ld l,Part.state
 	ld a,(hl)
 	cp $02
 	jr nc,@normalStatus
 	ld (hl),$02
 @normalStatus:
 	ld h,d
-	ld l,$c6
+	ld l,Part.counter1
 	ld a,(hl)
 	or a
 	jr z,+
 	dec (hl)
 	ret
 +
-	ld e,$c4
+	ld e,Part.state
 	ld a,(de)
 	rst_jumpTable
 	.dw @state0
@@ -35,7 +35,7 @@ m_PartCode $38
 	ld h,d
 	ld l,e
 	inc (hl)
-	ld l,$c9
+	ld l,Part.angle
 	ld (hl),$10
 	call objectSetVisible81
 	call getRandomNumber
@@ -93,13 +93,13 @@ m_PartCode $38
 	ld a,SND_CLINK
 	call playSound
 	ld h,d
-	ld l,$c6
+	ld l,Part.counter1
 	ld (hl),$00
-	ld l,$d0
-	ld (hl),$78
-	ld l,$ec
+	ld l,Part.speed
+	ld (hl),SPEED_300
+	ld l,Part.knockbackAngle
 	ld a,(hl)
-	ld l,$c9
+	ld l,Part.angle
 	ld (hl),a
 	ret
 	
@@ -130,7 +130,7 @@ m_PartCode $38
 	jp objectApplySpeed
 	
 func_6b5f:
-	ld e,$cd
+	ld e,Part.xh
 	ld a,(de)
 	add b
 	ld (de),a
@@ -146,7 +146,7 @@ func_6b65:
 	
 func_6b71:
 	ld a,$ff
-	ld (wTmpcfc0.genericCutscene.cfd5),a
+	ld (wTmpcfc0.shootingGallery.cfd5),a
 	xor a
 func_6b77:
 	ldh (<hFF8B),a
@@ -159,7 +159,7 @@ func_6b77:
 	and $7f
 	cp $01
 	ldh a,(<hFF8B)
-	ld (wTmpcfc0.genericCutscene.cfd5),a
+	ld (wTmpcfc0.shootingGallery.cfd5),a
 	jr z,+
 	add $04
 +
@@ -181,10 +181,10 @@ func_6b9f:
 	ret
 	
 table_6bab:
-	.db $d9
-	.db $d7
-	.db $dc
-	.db $d8
+	.db TILEINDEX_BASEBALL_BLUE
+	.db TILEINDEX_BASEBALL_FAIRY
+	.db TILEINDEX_BASEBALL_RED
+	.db TILEINDEX_BASEBALL_IMP
 
 func_6baf:
 	call objectGetShortPosition
@@ -192,7 +192,7 @@ func_6baf:
 	ld a,$a0
 	call setTile
 	ld h,d
-	ld l,$c6
+	ld l,Part.counter1
 	ld (hl),$03
 	ld a,(wShootingGalleryBallStatus)
 	and $7f
@@ -202,24 +202,24 @@ func_6baf:
 	jp playSound
 
 func_6bca:
-	ld a,(wTmpcfc0.genericCutscene.cfd5)
+	ld a,(wTmpcfc0.shootingGallery.cfd5)
 	cp $ff
 	ret z
 	ld a,$04
 --
 	ldh (<hFF8B),a
 	ldbc, INTERAC_FALLING_ROCK $04
-	ld a,(wTmpcfc0.genericCutscene.cfd5)
+	ld a,(wTmpcfc0.shootingGallery.cfd5)
 	cp $02
 	jr c,+
 	ldbc, INTERAC_FALLING_ROCK $05
 +
 	call objectCreateInteraction
 	jr nz,+
-	ld l,$4b
+	ld l,Interaction.yh
 	ldh a,(<hFF8C)
 	call setShortPosition
-	ld l,$49
+	ld l,Interaction.angle
 	ldh a,(<hFF8B)
 	dec a
 	ld (hl),a
@@ -231,7 +231,7 @@ func_6bf6:
 	ld a,SND_STRIKE
 	call playSound
 	ld a,$01
-	ld (wTmpcfc0.targetCarts.prizeIndex),a
+	ld (wTmpcfc0.shootingGallery.isStrike),a
 	jr func_6c27
 
 func_6c02:
@@ -244,14 +244,14 @@ func_6c08:
 
 func_6c0e:
 	xor a
-	ld (wTmpcfc0.targetCarts.prizeIndex),a
+	ld (wTmpcfc0.shootingGallery.isStrike),a
 	ld hl,wShootingGalleryBallStatus
 	inc (hl)
 	ret
 	
 func_6c17:
 	xor a
-	ld (wTmpcfc0.targetCarts.prizeIndex),a
+	ld (wTmpcfc0.shootingGallery.isStrike),a
 	ld a,(wShootingGalleryBallStatus)
 	and $7f
 	jr nz,func_6c27

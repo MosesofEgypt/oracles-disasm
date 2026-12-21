@@ -2441,7 +2441,7 @@ func_03_7244:
 	ld a,(wcddf)
 	or a
 	jr nz,+
-	callab tilesets.func_04_6f07
+	callab tilesets.copyW3TilemapAndAttrsToW6
 +
 	ld a,$03
 	ldh (R_SVBK),a
@@ -2506,7 +2506,7 @@ func_03_7244:
 	ld a,(wcddf)
 	or a
 	jr nz,+
-	callab tilesets.func_04_6e9b
+	callab tilesets.copyW1RoomLayoutAndCollisionToW2
 +
 	ld a,(wActiveRoom)
 	ld b,a

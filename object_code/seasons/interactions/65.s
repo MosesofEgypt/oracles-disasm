@@ -81,7 +81,7 @@ m_InteractionCode $65
 	call func_5261
 	call func_545a
 	call func_52d9
-	call func_537e
+	call updateWallCollision
 	xor a
 	ldh (R_SVBK),a
 	ldh a,(<hActiveObject)
@@ -278,7 +278,7 @@ table_5352:
 	.dw VRAM_1_TILEMAP_0+$180,   VRAM_0_TILEMAP_0+$180
 	.dw VRAM_1_TILEMAP_0+$160,   VRAM_0_TILEMAP_0+$160
 	.dw VRAM_1_TILEMAP_0+$140,   VRAM_0_TILEMAP_0+$140
-func_537e:
+updateWallCollision:
 	ld a,(wTmpcfc0.genericCutscene.cfd0)
 	or a
 	ret z
@@ -287,8 +287,8 @@ func_537e:
 	srl a
 	swap a
 	ld l,a
-	ld a,$0f
-	call func_53bb
+	ld a,$0f ; top-inner-wall collision
+	call replaceWallEdgeCollision
 	ld a,(wTmpcfc0.genericCutscene.cfd0)
 	srl a
 	ld b,a
@@ -296,15 +296,15 @@ func_537e:
 	sub b
 	swap a
 	ld l,a
-	ld a,$0f
-	jr func_53bb
+	ld a,$0f ; top-inner-wall collision
+	jr replaceWallEdgeCollision
 func_53a1:
 	inc a
 	srl a
 	swap a
 	ld l,a
-	ld a,$0c
-	call func_53bb
+	ld a,$0c ; top-edge wall collision
+	call replaceWallEdgeCollision
 	ld a,(wTmpcfc0.genericCutscene.cfd0)
 	inc a
 	srl a
@@ -313,8 +313,8 @@ func_53a1:
 	sub b
 	swap a
 	ld l,a
-	ld a,$03
-func_53bb:
+	ld a,$03 ; bottom-edge wall collision
+replaceWallEdgeCollision:
 	ld e,a
 	ld b,$10
 	ld h,>wRoomCollisions
@@ -325,7 +325,7 @@ func_53bb:
 	dec b
 	jr nz,-
 	ret
-func_53c7:
+updateWallTiles:
 	ld a,(wTmpcfc0.genericCutscene.cfd0)
 	or a
 	ret z
@@ -334,8 +334,8 @@ func_53c7:
 	srl a
 	swap a
 	ld l,a
-	ld a,$b0
-	call func_53e7
+	ld a,$b0 ; top-edge wall tile index
+	call replaceWallEdgeTiles
 	ld a,(wTmpcfc0.genericCutscene.cfd0)
 	srl a
 	ld b,a
@@ -343,8 +343,8 @@ func_53c7:
 	sub b
 	swap a
 	ld l,a
-	ld a,$b2
-func_53e7:
+	ld a,$b2 ; bottom-edge wall tile index
+replaceWallEdgeTiles:
 	ld b,$10
 	ld h,>wRoomLayout
 -
@@ -357,8 +357,8 @@ func_53e7:
 ; $02: D6 wall-closing room
 roomTileChangesAfterLoad02_body:
 	; NOTE: this function expects SVBK to have already been set to 3
-	call func_537e
-	call func_53c7
+	call updateWallCollision
+	call updateWallTiles
 	ld hl,w3VramTiles
 	ld de,w3TileMappingData+$c0
 	call func_5440
@@ -383,11 +383,11 @@ roomTileChangesAfterLoad02_body:
 	ld de,w3TileMappingData+$120
 	call func_5440
 
-	ld hl,w3D6WallClosingTileAttributes
+	ld hl,w3TileMappingIndices+$280
 	ld de,w3TileMappingData+$500
 	call func_5440
 
-	ld hl,w3D6WallClosingTileAttributes+$20
+	ld hl,w3TileMappingIndices+$2a0
 	ld de,w3TileMappingData+$520
 	call func_5440
 	jr func_545a
