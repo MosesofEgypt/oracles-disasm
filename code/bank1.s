@@ -4264,9 +4264,9 @@ updateRingEquipStatuses:
 	ld hl,wBefuddlingRingFlags
 	set 7,(hl)
 
-	; force redraw of hearts in case rings changed
+	; force redraw of hearts and items in case rings changed
 	ld a,(wStatusBarNeedsRefresh)
-	set 2,a
+	or 7
 	ld (wStatusBarNeedsRefresh),a
 
 	; return if rings are disabled via the timer
@@ -4561,6 +4561,16 @@ updateQuickSwapItems:
 	ret nz
 	+
 .endif
+
+	; don't swap if text is active
+	ld a,(wTextIsActive)
+	or a
+	ret nz
+
+	; don't swap if link or items are disabled
+	ld a,(wDisabledObjects)
+	and $b1
+	ret nz
 
 	ld a,(wOpenedMenuType)
 	or a
@@ -5578,7 +5588,8 @@ screenTransitionLostWoods:
 
 ; b = expected direction of transition
 ; c = expected season
-; Increments [hl] if the above checks out, or sets it to 0 otherwise
+; Increments [hl] and sets cflag if the above checks out.
+; Sets it to 0 and clears cflag otherwise
 @checkTransition:
 	ld a,(wScreenTransitionDirection)
 	cp b
@@ -5621,6 +5632,19 @@ screenTransitionLostWoods:
 
 ; @param[out]	cflag	Set if the west transition succeeded.
 @checkSwordUpgradeTransitions:
+.ifdef ENABLE_NEW_GAME_PLUS
+	call getIsNewGamePlus
+	jr z,+
+		call getNgpLostWoodsTransitionDir
+		ld c,a
+		ld b,DIR_LEFT
+		ld hl,wLostWoodsTransitionCounter2
+		ld a,(wLostWoodsTransitionCounter2)
+		cp $03
+		jr z,@@checkLostWoodsTransition
+		jr @checkTransition
+	+
+.endif
 	ld a,(wLostWoodsTransitionCounter2)
 	rst_jumpTable
 	.dw @@transition0
@@ -5646,6 +5670,7 @@ screenTransitionLostWoods:
 @@transition3:
 	ldbc DIR_LEFT, SEASON_SUMMER
 	ld hl,wLostWoodsTransitionCounter2
+@@checkLostWoodsTransition:
 	call @checkTransition
 	ld a,(hl)
 	cp $04
@@ -5657,6 +5682,37 @@ screenTransitionLostWoods:
 	ld (wActiveRoom),a
 	scf
 	ret
+
+.ifdef ENABLE_NEW_GAME_PLUS
+getNgpLostWoodsTransitionDir:
+	ld hl,wGameID
+	ldi a,(hl)
+	xor (hl)
+	ld l,a
+
+	ld a,(wLostWoodsTransitionCounter2)
+	and $03
+	ld h,a
+	xor a
+
+	push de
+	-
+		ld d,a
+		rrc l
+		rrc l
+		xor l
+		and $03
+		cp d
+		jr nz,+
+			; prevent consecutive identical directions
+			inc a
+		+
+		dec h
+		jr nz,-
+	pop de
+	and $03
+	ret
+.endif
 
 ;;
 ; The sword upgrade screen is actually located where you'd expect the maku tree to be, so

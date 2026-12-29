@@ -8980,7 +8980,7 @@ updateObjectCaller:
 getFlaskChargePrice:
 	ldh a,(<hRomBank)
 	push af
-	callfrombank0 bank3.getFlaskChargePrice
+	callfrombank0 bank0Ext.getFlaskChargePrice
 	pop af
 	rst_setrombank
 	ret

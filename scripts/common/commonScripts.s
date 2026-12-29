@@ -1198,7 +1198,7 @@ blueSnakeScript_successfulRingTransfer:
 gameCompleteDialogScript:
 .if defined(ROM_COMBO)
 	wait 30
-	showtext TX_034e
+	showtext TX_GAME_SWAP_INSTRUCTIONS
 .endif
 -
 	wait 30
@@ -1222,9 +1222,9 @@ gameCompleteDialogScript:
 .if defined(ROM_COMBO) && defined(ENABLE_NEW_GAME_PLUS)
 linkedGameCompleteDialogScript:
 	wait 30
-	showtext TX_034f
+	showtext TX_NGP_MSG0
 	-
-		showtext TX_0350
+		showtext TX_NGP_MSG1
 		jumpiftextoptioneq $00, -
 
 	writememory wTmpcfc0.genericCutscene.cfde, $01

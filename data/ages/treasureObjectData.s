@@ -6,7 +6,7 @@
 ; The "m_TreasureSubid" macro takes 4 bytes as parameters:
 ;   b0: bit 7    = next 2 bytes are a pointer
 ;       bits 4-6 = spawn mode
-;       bit 3    = ?
+;       bit 3    = if set, ROOMFLAG_ITEM is set on pickup
 ;       bits 0-2 = grab mode
 ;   b1: Parameter (value of 'c' to pass to "giveTreasure")
 ;   b2: Low text ID on pickup ($ff for no text; high byte of ID is always $00, TX_00XX)
@@ -276,6 +276,9 @@ treasureObjectData:
 	m_TreasureSubid $0a, $01, $17, $3a, TREASURE_OBJECT_HEART_PIECE_00
 	m_TreasureSubid $38, $01, $17, $3a, TREASURE_OBJECT_HEART_PIECE_01
 	m_TreasureSubid $02, $01, $17, $3a, TREASURE_OBJECT_HEART_PIECE_02
+.ifdef ENABLE_NEW_GAME_PLUS
+	m_TreasureSubid $1a, $01, $17, $3a, TREASURE_OBJECT_HEART_PIECE_03
+.endif
 
 @treasureObjectData2a:
 	m_BeginTreasureSubids TREASURE_HEART_CONTAINER

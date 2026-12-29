@@ -70,11 +70,31 @@ spiritsGraveScript_spawnBracelet:
 
 ; Create the miniboss portal when it's killed.
 dungeonScript_minibossDeath:
+.ifdef ENABLE_NEW_GAME_PLUS
+	jumpifroomflagset $80, ++
+		checknoenemies
+		orroomflag $80
+		wait 20
+		spawninteraction INTERAC_MINIBOSS_PORTAL, $00, $00, $00
+	++
+	writememory wDisableLinkCollisionsAndMenu, $00
+
+	; if this is NG+, minibosses spawn heart pieces
+	jumpifmemoryset wFileIsCompleted, $30, spawnHeartPiece
+	scriptend
+
+spawnHeartPiece:
+	stopifitemflagset
+	setcoords $48, $78
+	spawnitem TREASURE_HEART_PIECE, $03
+	scriptend
+.else
 	stopifroomflag80set
 	checknoenemies
 	orroomflag $80
 	wait 20
 	spawninteraction INTERAC_MINIBOSS_PORTAL, $00, $00, $00
+.endif
 
 
 enableLinkAndMenu:

@@ -1,39 +1,18 @@
 groups:
-- group: 0x00
-  allow_undefined: [0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x8e, 0x8f]
-  data:
-  - name: TX_0090
-    index: 0x90
-    text: |-
-      You got \col(1)Ember
-      Seeds\col(0)! They can
-      be used to burn
-      small trees and
-      monsters. Open
-      your \col(1)Seed
-      Satchel\col(0) to use
-      them.
 - group: 0x03
-  allow_undefined: [0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a]
   data:
-  - name: TX_034b
-    index: 0x4b
+  - name: TX_GAME_SWAP_OPTS
+    index: 0x4e
     text: |-
       Go to Labrynna?
        \opt()Warp \opt()Cancel
-  - name: TX_034c
-    index: 0x4c
-    text: |-
-      Play which game?
-       \opt()Ages  \opt()Seasons
-       \opt()Random \opt()Cancel
-  - name: TX_034d
-    index: 0x4d
+  - name: TX_GAME_SWAP_TIP
+    index: 0x4f
     text: |-
       Press SELECT to
       fly to Labrynna.
-  - name: TX_034e
-    index: 0x4e
+  - name: TX_GAME_SWAP_INSTRUCTIONS
+    index: 0x50
     text: |-
       \pos(2)The dark general
       \col(3)Onox\col(0) is no more,\stop
@@ -49,49 +28,44 @@ groups:
       ready to depart,
       a \col(3)Gale Seed\col(0) will
       guide you there.
-  - name: TX_034f
-    index: 0x4f
+
+- group: 0x0b
+  data:
+  - name: TX_0b60
+    index: 0x60
     text: |-
-      \pos(2)Your quest has
-      come to a close.\stop
-      Should you wish
-      to test yourself
-      further, a new
-      challenge awaits
-      in \col(3)New Game+\col(0).
-  - name: TX_0350
-    index: 0x50
+      \pos(2)\sfx(0xc6)Dee! What a
+      tune! I love it!
+      I'll teach you
+      the way to my
+      \col(3)Secret Spot\col(0)!\stop
+      Travel west as
+      seasons change
+      from \call(0xff), 
+      to \call(0xfe), to
+      \call(0xfd), and
+      then \call(0xfc) and
+      you'll find it!
+
+  - name: TX_0b61
+    index: 0x61
     text: |-
-      \pos(2)If you accept,
-      your quest will
-      begin anew with
-      all your hearts,
-      rupees, rings,
-      and upgrades
-      being retained.\stop
-      Heart refills
-      no longer drop,
-      and \col(3)saving\col(0) is
-      \col(3)disabled\col(0) inside
-      dungeons.\stop
-      Enemies will be
-      stronger, and
-      may act in new,
-      dangerous ways.\stop
-      If you find the
-      quest lacking
-      challenge, you
-      may ascend to a
-      more challenging
-      \col(3)New Game+\col(0) quest
-      at any time.\stop
-      Be wary though,
-      as this decision
-      cannot be undone
-      once made.\stop
-      Do you need that
-      to be repeated?
-       \opt()Yes \opt()No
+      \col(3)Spring\col(0)
+
+  - name: TX_0b62
+    index: 0x62
+    text: |-
+      \col(3)Summer\col(0)
+
+  - name: TX_0b63
+    index: 0x63
+    text: |-
+      \col(3)Autumn\col(0)
+
+  - name: TX_0b64
+    index: 0x64
+    text: |-
+      \col(3)Winter\col(0)
 
 - group: 0x53
   data:
@@ -161,19 +135,3 @@ groups:
     text: |-
       (very quiet
        whispering)
-- group: 0x55
-  data:
-  - name: TX_550d
-    index: 0x0d
-    text: |-
-      \pos(2)Save and quit?
-        \opt()No \opt()Yes
-  - name: TX_550e
-    index: 0x0e
-    text: |-
-      \pos(2)If you don't
-      save, you cannot
-      continue on
-      your quest.
-      Is this OK?
-        \opt()No \opt()Yes

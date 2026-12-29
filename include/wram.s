@@ -805,7 +805,7 @@ wLastAnimalMountPointY: ; $c638
 wLastAnimalMountPointX: ; $c639
 	db
 
-wMinimapGroup: ; $c63a/$c63a
+wMinimapGroup: ; $c63a
 ; Like wActiveGroup, but for the minimap. Not updated in caves.
 	db
 
@@ -818,11 +818,11 @@ wMinimapDungeonMapPosition: ; $c63c
 wMinimapDungeonFloor: ; $c63d
 	db
 
-wMapleKillCounter: ; $c641/$c63e/$c63e
+wMapleKillCounter: ; $c63e
 ; Maple appears when this reaches 30 (15 with Maple's ring).
 	db
 
-wBoughtShopItems1: ; $c642/$c63f/$c63f
+wBoughtShopItems1: ; $c63f
 ; Bit 0: Bought ring box upgrade (ages) from hidden shop.
 ; Bit 1: Bought gasha seed 1 from hidden shop.
 ; Bit 2: Bought gasha seed 2 from hidden shop.
@@ -832,7 +832,7 @@ wBoughtShopItems1: ; $c642/$c63f/$c63f
 ; Bit 7: Set the first time you talk to the shopkeeper for the chest game.
 	db
 
-wBoughtShopItems2: ; $c643/$c640
+wBoughtShopItems2: ; $c640
 ; Bit 0: Bought gasha seed from advance shop.
 ; Bit 1: Bought gba ring from advance shop.
 ; Bit 2: Bought random ring from advance shop.
@@ -842,14 +842,14 @@ wBoughtShopItems2: ; $c643/$c640
 ; Bit 6: Bought heart piece from hidden shop (ages only).
 	db
 
-wMapleState: ; $c644/$c641
+wMapleState: ; $c641
 ; Bits 0-3: Number of maple encounters?
 ; Bit 4:    Set while touching book/lon lon egg is being exchanged (unset at end of encounter)
 ; Bit 5:    Set if the touching book/lon lon egg has been exchanged (permanently set)
 ; Bit 7:    Set if maple's heart piece has been obtained
 	db
 
-wBoughtSubrosianShopItems: ; $c645/$c642
+wBoughtSubrosianShopItems: ; $c642
 ; Bit 0: Bought Ribbon
 ; Bit 1: Bought piece of heart
 ; Bit 2: Bought bomb upgrade
@@ -861,16 +861,16 @@ wBoughtSubrosianShopItems: ; $c645/$c642
 ; (Member's Card is considered "bought" if it's in your inventory)
 	db
 
-wCompanionStates: ; $c646
+wCompanionStates: ; $c642
 	.db
 
-wRickyState: ; $c646/$c643/$c643
+wRickyState: ; $c643
 ; bit 0: set if you've talked to Ricky about getting his gloves
 ;     5: set if you've returned Ricky's gloves
 ;     6: set when Ricky leaves you after obtaining island chart
 ;     7: set if you have Ricky's flute
 	db
-wDimitriState: ; $c647/$c644/$c644
+wDimitriState: ; $c644
 ; ages:
 ; bit 0: set if you've seen the initial cutscene of the tokays discussing eating dimitri
 ;     1: set if you've driven off the tokays harassing Dimitri
@@ -889,7 +889,7 @@ wDimitriState: ; $c647/$c644/$c644
 ;        (signal for bullies to appear 2 screens left)
 ;     7: tutorial on Dimitri's usage given
 	db
-wMooshState: ; $c648/$c645/$c645
+wMooshState: ; $c645
 ; ages:
 ; bit 5:
 ;     6: set if he's left after you finished helping him
@@ -904,7 +904,7 @@ wMooshState: ; $c648/$c645/$c645
 ;     6: set if Moosh should disappear from mt. cucco
 ;     7: set after giving spring bananas to moosh
 	db
-wCompanionTutorialTextShown: ; $c649/$c646/$c646
+wCompanionTutorialTextShown: ; $c646
 ; Bits here are used by INTERAC_COMPANION_TUTORIAL to remember which pieces of
 ; "tutorial" text have been seen.
 ; Bit 0: Ricky hopping over holes
@@ -914,83 +914,83 @@ wCompanionTutorialTextShown: ; $c649/$c646/$c646
 ; Bit 4: Moosh fluttering
 ; bit 5: Moosh's buttstomp
 	db
-wc64a: ; $c64a/$c647
+wc64a: ; $c647
 	db
-wc64b: ; $c64b
+wc64b: ; $c648
 	db
 
-wGashaSpotFlags:	 ; $c64c/$c649/$c649
+wGashaSpotFlags:	 ; $c649
 ; Bit 0 is set if you've harvested at least one gasha nut before. The first gasha nut
 ; always gives you a "class 1" ring (one of the weak, common ones).
 ; Bit 1 is set if you've obtained the heart piece from one of the gasha spots.
 	db
-wGashaSpotsPlantedBitset: ; $c64d/$c64a
+wGashaSpotsPlantedBitset: ; $c64a
 ; 2 bytes (1 bit for each spot)
 	dsb NUM_GASHA_SPOTS/8
-wGashaSpotKillCounters: ; $c64f/$c64c
+wGashaSpotKillCounters: ; $c64c
 ; 16 bytes (1 byte for each spot)
 	dsb NUM_GASHA_SPOTS
 
-wGashaMaturity: ; $c65f/$c65c
+wGashaMaturity: ; $c65c
 ; When this value is 300 or higher, you get the best prizes from gasha trees; otherwise,
 ; the prizes get progressively worse.
 ; Many things increase this (digging, getting essence, screen transitions), and it gets
 ; decreased by 200 when a gasha nut is harvested.
 	dw
 
-wDungeonVisitedFloors: ; $c662/$c662
+wDungeonVisitedFloors: ; $c65e
 ; 1 byte per dungeon ($10 total). Each byte is a bitset of visited floors for a particular dungeon.
 	dsb NUM_DUNGEONS
 
-wDungeonSmallKeys: ; $c672/$c66e
+wDungeonSmallKeys: ; $c66e
 ; 1 byte per dungeon.
 	dsb NUM_DUNGEONS
 
-wDungeonBossKeys: ; $c682/$c67a
+wDungeonBossKeys: ; $c67e
 ; Bitset of boss keys obtained
 	dsb NUM_DUNGEONS_DIV_8
 
-wDungeonCompasses: ; $c684/$c67c
+wDungeonCompasses: ; $c680
 ; Bitset of compasses obtained
 	dsb NUM_DUNGEONS_DIV_8
 
-wDungeonMaps: ; $c686/$c67e
+wDungeonMaps: ; $c682
 ; Bitset of maps obtained
 	dsb NUM_DUNGEONS_DIV_8
 
-wInventoryB: ; $c688/$c680
+wInventoryB: ; $c684
 	db
-wInventoryA: ; $c689/$c681
+wInventoryA: ; $c685
 	db
-wInventoryStorage: ; $c68a/$c682
+wInventoryStorage: ; $c686
 ; $10 bytes
 	dsb INVENTORY_CAPACITY
 
-wObtainedTreasureFlags: ; $c69a/$c692/$c696
+wObtainedTreasureFlags: ; $c696
 ; Enough memory reserved for $80 treasures (though only about $68 are used)
 	dsb $10
 
-wLinkHealth: ; $c6aa/$c6a2
+wLinkHealth: ; $c6a6
 	db
-wLinkMaxHealth: ; $c6ab/$c6a3
+wLinkMaxHealth: ; $c6a7
 	db
-wNumHeartPieces: ; $c6ac/$c6a4
+wNumHeartPieces: ; $c6a8
 	db
 
-wNumRupees: ; $c6ad/$c6a5
+wNumRupees: ; $c6aa
 	dw
 
-wShieldLevel: ; $c6af/$c6a9
+wShieldLevel: ; $c6ab
 	db
-wNumBombs: ; $c6b0/$c6aa
+wNumBombs: ; $c6ac
 	db
-wMaxBombs: ; $c6b1/$c6ab
+wMaxBombs: ; $c6ad
 	db
-wSwordLevel: ; $c6b2/$c6ac
+wSwordLevel: ; $c6ae
 	db
-wNumBombchus: ; $c6b3/$c6ad
+wNumBombchus: ; $c6af
 	db
-wSeedSatchelLevel: ; $c6b4/$c6ae
+wSeedSatchelLevel: ; $c6b0
 ; Determines satchel capacity
 	; 0 ==  0 capacity
 	; 1 == 20 capacity
@@ -998,7 +998,7 @@ wSeedSatchelLevel: ; $c6b4/$c6ae
 	; 3 == 99 capacity (70 in combo rom)
 	; 4 == 99 capacity (only in combo rom)
 	db
-wFluteIcon: ; $c6b5/$c6af
+wFluteIcon: ; $c6b1
 	; Determines icon + song, but not companion
 	; 0 == default green
 	; 1 == ricky
@@ -1006,30 +1006,30 @@ wFluteIcon: ; $c6b5/$c6af
 	; 3 == moosh
 	db
 
-wNumEmberSeeds: ; $c6b9/$c6b5
+wNumEmberSeeds: ; $c6b2
 	db
-wNumScentSeeds: ; $c6ba/$c6b6
+wNumScentSeeds: ; $c6b3
 	db
-wNumPegasusSeeds: ; $c6bb/$c6b7
+wNumPegasusSeeds: ; $c6b4
 	db
-wNumGaleSeeds: ; $c6bc/$c6b8
+wNumGaleSeeds: ; $c6b5
 	db
-wNumMysterySeeds: ; $c6bd/$c6b9
+wNumMysterySeeds: ; $c6b6
 	db
-wNumGashaSeeds: ; $c6be/$c6ba
+wNumGashaSeeds: ; $c6b7
 	db
-wEssencesObtained: ; $c6bf/$c6bb
+wEssencesObtained: ; $c6b8
 	db
-wTradeItem: ; $c6c0
+wTradeItem: ; $c6b9
 	db
 
-wNumOreChunks:
+wNumOreChunks: ; $c6ba
 	dw
 
-wRingBoxContents: ; $c6c6/$c6c0
+wRingBoxContents: ; $c6bc
 	dsb 5
 .ifdef ENABLE_MULTI_RING
-wRingReduxFlags: ; $c6cb/$c6c5
+wRingReduxFlags: ; $c6c1
 ; Repurposing this byte for storing various redux related flags
 ; Bits 0-4: Set if the associated ring in the box is disabled
 ; Bit 5:	Set if FIST_RING should be treated as equipped temporarily*
@@ -1037,11 +1037,11 @@ wRingReduxFlags: ; $c6cb/$c6c5
 ; * temporarily means till player control is enabled and you are not boxing
 	db
 .else
-wActiveRing: ; $c6cb/$c6c5
+wActiveRing: ; $c6c1
 ; When bit 6 is set, the ring is disabled?
 	db
 .endif
-wRingBoxLevel: ; $c6cc/$c6c6
+wRingBoxLevel: ; $c6c2
 	; NOTE: This byte has had its usage expanded for the ring redux.
 	; 		Since levels are limited to 0-3, the upper nibble can now
 	; 		indicate the ring box size. If bit 3 of the lower nibble
@@ -1053,37 +1053,37 @@ wRingBoxLevel: ; $c6cc/$c6c6
 	;		bytes here or there, but the logic to handle swapping them
 	;		would be complicated and messy.
 	db
-wNumUnappraisedRingsBcd: ; $c6cd
+wNumUnappraisedRingsBcd: ; $c6c3
 	db
-wNumRingsAppraised: ; $c6ce
+wNumRingsAppraised: ; $c6c4
 ; Once this reaches 100, Vasu gives you the 100th ring.
 	db
 
-wMiscSettings2:
+wMiscSettings2: ; $c6c5
 	; upper nibble of wKilledGoldenEnemies will be used for
 	; additional settings that wont fit in wMiscSettings
 	; Bits 4-5: Frame window for double-tap pegasus seed activation
 	; Bit    6: Unused
 	; Bit    7: Set if double-tap pegasus seeds are enabled
 	.db
-wKilledGoldenEnemies: ; $c6cf/$c6c9
+wKilledGoldenEnemies: ; $c6c5
 ; Bit 0: killed golden octorok
 ; Bit 1: killed golden moblin
 ; Bit 2: killed golden darknut
 ; Bit 3: killed golden lynel
 	db
 
-wGlobalFlags: ; $c6d0/$c6ca/$c6c6
+wGlobalFlags: ; $c6c6
 	dsb NUM_GLOBALFLAGS/8
 
-wChildStage: ; $c6e0/$c6da
+wChildStage: ; $c6d6
 ; Determines the "stage" of child's growth.
 	db
-wNextChildStage: ; $c6e1/$c6db
+wNextChildStage: ; $c6d7
 ; The next stage of the child's growth. It will advance to this state after leaving the
 ; house and coming back a bit later.
 	db
-wc6e2: ; $c6e2/$c6dc
+wc6e2: ; $c6d8
 ; Bit 0: Baby has been named
 ; Bit 1: Money has been given for doctor
 ; Bit 2: Advice has been given about how to get the baby to sleep
@@ -1091,10 +1091,10 @@ wc6e2: ; $c6e2/$c6dc
 ; Bit 4: Stage 6 done (answered a question from the child).
 ; Bit 5: Stage 8 done (depends on personality type)
 	db
-wChildStage8Response: ; $c6e3/$c6dd
+wChildStage8Response: ; $c6d9
 ; This is the response to the child's question or request at stage 8.
 	db
-wChildPersonality: ; $c6e4/$c6de
+wChildPersonality: ; $c6da
 ; When [wChildStage] >= 4, he starts developing a personality.
 ; For stages 4-6:
 ;   0: Hyperactive
@@ -1106,80 +1106,80 @@ wChildPersonality: ; $c6e4/$c6de
 ;   2: Arborist
 ;   3: Singer
 	db
-wMakuTreeRoomProgression: ; $c6e5/$c6df ; In seasons, growth of Maku tree
+wMakuTreeRoomProgression: ; $c6db ; In seasons, growth of Maku tree
 	db
 
-wMakuMapTextPresent: ; $c6e6/$c6e5
+wMakuMapTextPresent: ; $c6dc
 ; Low byte of text index (05XX) of text to show when selecting maku tree on map
 	db
 
-wShortSecretIndex: ; $c6fb/$c6e6
+wShortSecretIndex: ; $c6dd
 ; bits 0-3: index of a small secret?
 ; bits 4-5: indicates the game it's for, and whether it's a return secret or not?
 ; Also used as a placeholder in the "giveTreasure" function?
 	db
 
-wc6fc: ; $c6fc
+wc6fc: ; $c6de
 	db
 
-wSecretXorCipherIndex: ; $c6fd
+wSecretXorCipherIndex: ; $c6df
 ; Value from 0-7 which tells the secret generator which xor cipher to use.
 	db
 
-wSecretType: ; $c6fe
+wSecretType: ; $c6e0
 ; 0: game transfer secret
 ; 1: same? (unused?)
 ; 2: ring secret
 ; 3: 5-letter secret
 	db
 
-wSatchelSelectedSeeds:
+wSatchelSelectedSeeds: ; $c6e1
 	db
-wShooterSelectedSeeds:
+wShooterSelectedSeeds: ; $c6e2
 	db
-wSlingshotSelectedSeeds:
+wSlingshotSelectedSeeds: ; $c6e3
 	db
 
 .ifdef ENABLE_NEW_GAME_PLUS
-wLifeVialCharges: ; $c6fd/$c6f0
+wLifeVialCharges: ; $c6e4
 	db
 
-wLifeVialMaxCharges: ; $c6fe/$c6f1
+wLifeVialMaxCharges: ; $c6e5
 	db
 .else
-wUnusedc6fd: ; $c6fd/$c6f0
+wUnusedc6e4: ; $c6e4
 	db
 
-wUnusedc6fe: ; $c6fe/$c6f1
+wUnusedc6e5: ; $c6e5
 	db
 .endif
 
-wBiggoronSwordOverflowItem: ; $c6ff/$c6f2
+wBiggoronSwordOverflowItem: ; $c6e6
 	db
 
 ; appear in both games with cross-items, so they can't be union'd
-wSwitchHookLevel:
+wSwitchHookLevel: ; $c6e7
 	db
-wSelectedHarpSong:
+wSelectedHarpSong: ; $c6e8
 	; 1 = Tune of Echoes;
 	; 2 = Tune of Currents;
 	; 3 = Tune of Ages
 	db
-wBraceletLevel:
+wBraceletLevel: ; $c6e9
 	db
-wObtainedSeasons:
+wObtainedSeasons: ; $c6ea
 	db
-wBoomerangLevel:
+wBoomerangLevel: ; $c6eb
 	db
-wMagnetGlovePolarity:
+wMagnetGlovePolarity: ; $c6ec
 	; 0=S, 1=N
 	db
-wSlingshotLevel:
+wSlingshotLevel: ; $c6ed
 	db
-wFeatherLevel:
+wFeatherLevel: ; $c6ee
 	db
 
-.union
+.union ; $c6ef
 	; seasons variables
 	ws_c65d:
 		dsb 4

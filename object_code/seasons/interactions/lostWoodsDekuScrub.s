@@ -14,6 +14,28 @@ m_InteractionCode $5b
 	call interactionSetAlwaysUpdateBit
 	ld a,>TX_0b00
 	call interactionSetHighTextIndex
+.ifdef ENABLE_NEW_GAME_PLUS
+	call getIsNewGamePlus
+	jr z,+
+		push bc
+		push de
+		ld d,$04
+		ld bc,wTextSubstitutions
+		-
+			ld a,$04
+			sub d
+			ld (wLostWoodsTransitionCounter2),a
+			callabaf bank1.getNgpLostWoodsTransitionDir
+			add <TX_0b61
+			ld (bc),a
+
+			inc bc
+			dec d
+			jr nz,-
+		pop de
+		pop bc
+	+
+.endif
 	ld h,d
 	ld l,$44
 	ld (hl),$01

@@ -236,11 +236,6 @@ initializeNgpFile:
 	call c,initializeFileVariables
 .endif
 
-	; set wLinkHealth to wLinkMaxHealth
-	ld hl,wLinkMaxHealth
-	ldd a,(hl)
-	ld (hl),a
-
 	; put temporary items in the equipped slots so the items
 	; we give the player get put into the inventory instead
 	ld a,ITEM_PUNCH
@@ -273,14 +268,44 @@ initializeNgpFile:
 	ldi (hl),a
 	ld  (hl),a
 
-	; refill(or initialize) the life vial
+	; convert heart container count into flask charges
+	ld hl,wLinkMaxHealth
+	ld a,(hl)
+	; convert to whole hearts
+	and $fc
+	rra
+	rra
+	cp 33
+	jr c,+
+		; invalid heart container count
+		xor a
+	+
+	ld c,a
+
+	; initialize wLinkHealth and wLinkMaxHealth
+	ld a,5*4 ; 5 hearts
+	ldd (hl),a
+	ld  (hl),a
+
+	; indexing is zero-based, but container count isnt
+	ld hl,@heartToFlaskConversionTable-1
+	ld a,c
+	addAToHl
+	ld c,(hl)
+
 	ld hl,wLifeVialMaxCharges
 	ldd a,(hl)
-	; minimum of 5 charges
-	cp $05
-	jr nc,+
-		ld a,$05
+
+	; add the converted heart container flask charges
+	add c
+	daa
+
+	; minimum of 1 charge
+	or a
+	jr nz,+
+		inc a
 	+
+	; refill the life vial
 	ldi (hl),a
 	ld (hl),a
 
@@ -383,6 +408,18 @@ initializeNgpFile:
 	.db GLOBALFLAG_BEGAN_SUBROSIAN_SECRET,	GLOBALFLAG_DONE_SUBROSIAN_SECRET
 	.db $00 ; terminator
 
+@heartToFlaskConversionTable:
+	; table is keyed by how many heart containers the
+	; player had when they initialized the NG+ file.
+	; determines how many charges to add for that amount.
+	.db $00, $00, $00, $00 ; no charges for starting 4 heart containers.
+	.db $01, $02, $03, $04 ; after that, we give 1 container for each heart
+	.db $04, $05, $05, $06 ; up to a certain amount, at which the rate drops
+	.db $06, $07, $07, $07 ; off so the player can't hoard them too easily
+	.db $08, $08, $08, $09
+	.db $09, $09, $0a, $0a
+	.db $0a, $0a, $0b, $0b
+	.db $0b, $0b, $0b, $0c
 .endif
 
 noFileManagementOp:

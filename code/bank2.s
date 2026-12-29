@@ -480,7 +480,7 @@ askWhichGame:
 
 	ld a,$02
 	ld (wTextboxPosition),a
-	ld bc,TX_034c
+	ld bc,TX_CHOOSE_GAME_OPTS
 	jp showText
 
 ;;

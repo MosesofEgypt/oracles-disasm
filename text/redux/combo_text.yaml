@@ -4,7 +4,7 @@ groups:
 - group: 0x00
   allow_undefined: [0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7a, 0x7b, 0x7c, 0x7d,
                     0x7e, 0x7f, 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88,
-                    0x89, 0x8a]
+                    0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x8e, 0x8f]
   data:
   - name: TX_0057
     index: 0x57
@@ -43,6 +43,82 @@ groups:
       your inventory
       to swap rings
       at any time.
+
+  - name: TX_0090
+    index: 0x90
+    text: |-
+      You got \col(1)Ember
+      Seeds\col(0)! They can
+      be used to burn
+      small trees and
+      monsters. Open
+      your \col(1)Seed
+      Satchel\col(0) to use
+      them.
+
+- group: 0x03
+  allow_undefined: [0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a]
+  data:
+  - name: TX_CHOOSE_GAME_OPTS
+    index: 0x4b
+    text: |-
+      Play which game?
+       \opt()Ages  \opt()Seasons
+       \opt()Random \opt()Cancel
+  - name: TX_NGP_MSG0
+    index: 0x4c
+    text: |-
+      \pos(2)Your quest has
+      come to a close.\stop
+      Should you wish
+      to test yourself
+      further, a new
+      challenge awaits
+      in \col(3)New Game+\col(0).
+  - name: TX_NGP_MSG1
+    index: 0x4d
+    text: |-
+      \pos(2)If you accept,
+      your quest will
+      begin anew, but
+      all your rupees,
+      heart pieces,
+      rings, and game-
+      linking secret
+      rewards will
+      be retained.\stop
+      You will receive
+      a refillable
+      \col(3)Fairy Flask\col(0)
+      to heal with, as
+      heart refills no
+      longer appear.
+      All collected
+      heart containers
+      are converted to
+      flask charges.\stop
+      Enemies will be
+      stronger, and
+      may act in new,
+      dangerous ways.\stop
+      \col(3)Saving\col(0) is
+      \col(3)disabled\col(0) inside
+      dungeons, among
+      other changes.\stop
+      If you find the
+      quest lacking
+      challenge, you
+      may ascend to a
+      more challenging
+      \col(3)New Game+\col(0) quest
+      at any time.\stop
+      Be wary though,
+      as this decision
+      cannot be undone
+      once made.\stop
+      Do you need that
+      to be repeated?
+       \opt()Yes \opt()No
 - group: 0x09
   allow_undefined: [0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x6e, 0x6f,
                     0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7a, 0x7b,
@@ -77,3 +153,19 @@ groups:
       seed rings.
       Select to
       swap rings.
+- group: 0x55
+  data:
+  - name: TX_550d
+    index: 0x0d
+    text: |-
+      \pos(2)Save and quit?
+        \opt()No \opt()Yes
+  - name: TX_550e
+    index: 0x0e
+    text: |-
+      \pos(2)If you don't
+      save, you cannot
+      continue on
+      your quest.
+      Is this OK?
+        \opt()No \opt()Yes

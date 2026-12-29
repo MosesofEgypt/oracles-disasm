@@ -3001,7 +3001,17 @@ lostWoodsDekuScrubScript:
 	writeobjectbyte $77, $04
 	setanimation $04
 	writeobjectbyte $4f, $ff
+.ifdef ENABLE_NEW_GAME_PLUS
+	; if this is NG+, use the randomized order
+	jumpifmemoryset wFileIsCompleted, $30, +
+		showtextlowindex <TX_0b50
+		scriptjump ++
+	+
+		showtextlowindex <TX_0b60
+	++
+.else
 	showtextlowindex <TX_0b50
+.endif
 	checkobjectbyteeq $61, $ff
 	writeobjectbyte $4f, $00
 	scriptjump --

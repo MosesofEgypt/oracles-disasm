@@ -40,20 +40,36 @@ parentItemCode_lifeVial:
 	.dw @state1
 
 @state0:
-	ld a,$01
-	ld (de),a
-
 	; exactly 17 frames between heart refills for
-	; the blue life vial, and double that for red
+	; the blue life vial, and double that for red.
+	; first heal should always be 17 frames though
+	ld e,Item.state
+	ld a,(de)
+	or a
 	ld a,$11
-	call isRedLifeVial
 	jr z,+
-		add a
+		call isRedLifeVial
+		jr z,+
+			add a
 	+
 	ld e,Item.counter1
 	ld (de),a
 
 @state1:
+	xor a
+	ld e,Item.state
+	ld (de),a
+
+	; if link is invincible from taking damage, stop
+	; healing by reverting the state back to 0
+	ld a,(w1Link.invincibilityCounter)
+	dec a
+	cp $7f
+	ret c
+
+	; NOTE: calling this moves to state 1
+	; NOTE: calling this every frame to make link
+	;       continually repeat the first frame
 	call parentItemLoadAnimationAndIncState
 
 	; count down till we can heal again

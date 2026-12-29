@@ -33,7 +33,7 @@ galeSeedMenu_state0:
 			ld a,TEXTBOXFLAG_NOCOLORS | TEXTBOXFLAG_DONTCHECKPOSITION
 			ld (wTextboxFlags),a
 
-			ld bc,TX_034d
+			ld bc,TX_GAME_SWAP_TIP
 			call showText
 	+
 .endif
@@ -95,7 +95,7 @@ galeSeedMenu_state1:
 	ld (wTextboxFlags),a
 
 	ld a,$04
-	ld c,<TX_034b ; "Warp to other game" prompt
+	ld c,<TX_GAME_SWAP_OPTS ; "Warp to other game" prompt
 	jr @setState
 .endif
 
