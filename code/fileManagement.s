@@ -161,7 +161,7 @@ initializeNgpFile:
 
 	m_ClearSavefileSection_end wDeathRespawnBuffer, wBoughtShopItems1
 	m_ClearSavefileSection_end wCompanionStates, wGashaSpotFlags
-	m_ClearSavefileSection_end (wGashaMaturity+2), wObtainedTreasureFlags
+	m_ClearSavefileSection_end wDungeonVisitedFloors, wObtainedTreasureFlags
 	m_ClearSavefileSection_end wChildStage, (wSlingshotSelectedSeeds+1)
 	m_ClearSavefileSection_end wPortalGroup, wSaveFileMainSectionEnd
 	call clearShopFlags
@@ -220,7 +220,6 @@ initializeNgpFile:
 
 	ld (wFluteIcon),a
 	ld (wObtainedSeasons),a
-	ld (wNumBombs),a
 	ld (wNumBombchus),a
 
 	ld (wEssencesObtained),a
@@ -235,6 +234,54 @@ initializeNgpFile:
 	call wIsSeasons
 	call c,initializeFileVariables
 .endif
+
+	; remove sword/shield/bomb/seed/ring box
+	; upgrades, except those from linked secrets
+	; sword
+	ldbc GLOBALFLAG_DONE_CLOCK_SHOP_SECRET, GLOBALFLAG_DONE_KING_ZORA_SECRET
+	ld hl,wSwordLevel
+	call resetUpgradeLevelForNgp
+
+	; shield
+	ldbc GLOBALFLAG_DONE_SMITH_SECRET, GLOBALFLAG_DONE_LIBRARY_SECRET
+	ld hl,wShieldLevel
+	call resetUpgradeLevelForNgp
+
+	; ring box
+	ldbc GLOBALFLAG_DONE_RUUL_SECRET, GLOBALFLAG_DONE_SYMMETRY_SECRET
+	ld hl,wRingBoxLevel
+	call resetUpgradeLevelForNgp
+
+	; seeds
+	ldbc GLOBALFLAG_DONE_DEKU_SECRET, GLOBALFLAG_DONE_TINGLE_SECRET
+	ld hl,wSeedSatchelLevel
+	call resetUpgradeLevelForNgp
+	ld a,(hl)
+	or a
+	jr z,+
+		; reduce the level since picking it up increments it
+		dec (hl)
+	+
+
+	; clear seed counts
+	xor a
+	ld hl,wNumEmberSeeds
+	ldi (hl),a
+	ldi (hl),a
+	ldi (hl),a
+	ldi (hl),a
+	ldi (hl),a
+
+	; bombs
+	ldbc GLOBALFLAG_DONE_PIRATE_SECRET, GLOBALFLAG_DONE_TOKAY_SECRET
+	call isEitherGlobalSet
+	ld a,$10 ; default is 10
+	ld hl,wNumBombs
+	ldi (hl),a
+	jr z,+
+		add $20
+	+
+	ld  (hl),a
 
 	; put temporary items in the equipped slots so the items
 	; we give the player get put into the inventory instead
@@ -324,12 +371,12 @@ initializeNgpFile:
 	; increment NG+ cycle
 	ld hl,wFileIsCompleted
 	ld a,(hl)
-	and $f0
-	add $10
-	cp $40
-	jr c,+
-		; cap to NG+3
-		or $30
+	and $30
+
+	; cap to NG+3
+	cp $30
+	jr nc,+
+		add $10
 	+
 	ld (hl),a
 	ret
@@ -420,6 +467,25 @@ initializeNgpFile:
 	.db $09, $09, $0a, $0a
 	.db $0a, $0a, $0b, $0b
 	.db $0b, $0b, $0b, $0c
+
+isEitherGlobalSet:
+	ld a,b
+	call checkGlobalFlag
+	ret nz
+	ld a,c
+	call checkGlobalFlag
+	ret
+
+resetUpgradeLevelForNgp:
+	push hl
+	call isEitherGlobalSet
+	pop hl
+	ld a,$01
+	jr z,+
+		inc a
+	+
+	ld (hl),a
+	ret
 .endif
 
 noFileManagementOp:

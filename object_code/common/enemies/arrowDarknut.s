@@ -54,11 +54,13 @@ arrowDarknut_state_uninitialized:
 	.dw @ngpRedUpgrades1
 	.dw @ngpBlueUpgrades
 	.dw @ngpGoldUpgrades
+	.dw @ngpRedUpgrades1
 
 @ngpUpgradeSubtable2:
 	.dw @ngpRedUpgrades2
 	.dw @ngpBlueUpgrades
 	.dw @ngpGoldUpgrades
+	.dw @ngpRedUpgrades2
 
 	@ngpRedUpgrades1:
 		m_ngp_upgrade_p_si_d_h		PALETTE_RED   0 06 08

@@ -122,11 +122,13 @@ swordEnemy_state_uninitialized:
 	.dw @ngpEnemy48RedUpgrades1
 	.dw @ngpEnemy48BlueUpgrades
 	.dw @ngpEnemy48GoldUpgrades
+	.dw @ngpEnemy48RedUpgrades1
 
 @ngpEnemy48UpgradeSubtable2:
 	.dw @ngpEnemy48RedUpgrades2
 	.dw @ngpEnemy48BlueUpgrades
 	.dw @ngpEnemy48GoldUpgrades
+	.dw @ngpEnemy48RedUpgrades2
 
 	@ngpEnemy48RedUpgrades1:
 		; 04 06
@@ -520,7 +522,7 @@ swordEnemy_setChaseCooldown:
 	ret
 
 @counter2Vals:
-	.db $14 $10 $0c
+	.db $14 $10 $0c $1e
 
 
 ;;

@@ -186,6 +186,7 @@ enemy48SubidData:
 	m_EnemySubidData $14 $20
 	m_EnemySubidData $19 $10
 	m_EnemySubidData $3f $30
+	m_EnemySubidData $14 $20
 	m_EnemySubidDataEnd
 
 enemy2aSubidData:
