@@ -73,8 +73,10 @@ swordEnemy_state_uninitialized:
 	ld l,Enemy.var3f
 	set 4,(hl)
 
-.ifdef ENABLE_NEW_GAME_PLUS
 	call swordEnemy_setChaseCooldown
+.ifndef ENABLE_NEW_GAME_PLUS
+	ret
+.else
 	ld hl,@ngpEnemy3DUpgradeTable
 	cp ENEMY_SWORD_SHROUDED_STALFOS
 	jr nz,+
@@ -197,8 +199,6 @@ swordEnemy_state_uninitialized:
 	@ngpEnemy4ABlueFastUpgrades:
 		m_ngp_upgrade_p_si_d_h_s		PALETTE_BLUE  2 06 05 SPEED_c0
 		m_ngp_upgrade_p_si_d_h_s_term	PALETTE_GREEN 2 08 08 SPEED_c0
-.else
-	jp swordEnemy_setChaseCooldown
 .endif
 
 

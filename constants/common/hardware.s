@@ -27,6 +27,8 @@
 .define CPU_CFLAG	$10
 .define CPU_ZFLAG	$80
 
+.define FPS_RATE    60
+
 .DEFINE P1    $ff00
 .DEFINE SB    $ff01
 .DEFINE SC    $ff02

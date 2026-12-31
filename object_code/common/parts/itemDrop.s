@@ -547,21 +547,16 @@ itemDrop_spawnEnemy:
 	ld (hl),b
 	call objectCopyPosition
 	ld e,Part.var03
-.ifdef ENABLE_NEW_GAME_PLUS
-	ld a,b
-	cp ENEMY_ARROW_DARKNUT
-	jr z,++
-	cp ENEMY_SWORD_DARKNUT
-	jr nz,+
-		++
-		; no subid for darknuts
-		xor a
-		ld (de),a
-	+
-.endif
 	ld a,(de)
 	ld l,Enemy.subid
 	ld (hl),a
+.ifdef ENABLE_NEW_GAME_PLUS
+	cp $03
+	jp nz,partDelete
+	ld l,Enemy.invincibilityCounter
+	ld a,-FPS_RATE  ; give 1-second temp invulnerability to avoid frame-zero contact damage
+	ld (hl),a
+.endif
 @delete:
 	jp partDelete
 
