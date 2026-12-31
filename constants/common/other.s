@@ -124,6 +124,30 @@
 	.define NUM_SEED_TREES $08
 .endif
 
+.if defined(ROM_COMBO)
+.enum 0
+	COMBO_FLAG_BIT_LINKED_STARTED	db
+	COMBO_FLAG_BIT_LINKED_BEATEN	db
+	COMBO_FLAG_BIT_2				db
+	COMBO_FLAG_BIT_3				db
+	COMBO_FLAG_BIT_4				db
+	COMBO_FLAG_BIT_5				db
+	COMBO_FLAG_BIT_6				db
+	COMBO_FLAG_BIT_PREVIOUS_GAME	db ; set for seasons, unset for ages
+.ende
+
+.enum 0
+	FILE_FLAG_BIT_FILE_COMPLETED	db
+	FILE_FLAG_BIT_LINKED_BEATEN		db
+	FILE_FLAG_BIT_2					db
+	FILE_FLAG_BIT_LINKED_STARTED	db
+.ende
+
+.enum 0
+	COMBO_GLOBALFLAG_BIT_LAST_INTRO_SEEN	db
+.ende
+.endif
+
 
 ; Bits for wDisabledObjects
 .define DISABLE_LINK			$01

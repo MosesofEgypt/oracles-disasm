@@ -90,7 +90,7 @@ companionScript_subid05:
 ; companion.
 companionScript_genericState0:
 	ld a,(wFileIsCompleted)
-	and $01
+	bit FILE_FLAG_BIT_FILE_COMPLETED,a
 	jp nz,companionScript_deleteSelf
 	ld a,(wLinkObjectIndex)
 	rrca

@@ -1,20 +1,3 @@
-.if defined(ROM_COMBO)
-.enum 0
-	COMBO_FLAG_BIT_LINKED_STARTED	db
-	COMBO_FLAG_BIT_LINKED_BEATEN	db
-	COMBO_FLAG_BIT_2				db
-	COMBO_FLAG_BIT_3				db
-	COMBO_FLAG_BIT_4				db
-	COMBO_FLAG_BIT_5				db
-	COMBO_FLAG_BIT_6				db
-	COMBO_FLAG_BIT_PREVIOUS_GAME	db ; set for seasons, unset for ages
-.ende
-
-.enum 0
-	COMBO_GLOBALFLAG_BIT_LAST_INTRO_SEEN	db
-.ende
-.endif
-
 ; Parameters:
 ; 1 - Offset to start copying to
 ; 2 - Length of data to copy
@@ -309,6 +292,26 @@ initializeNgpFile:
 		or a
 		jr nz,-
 
+	; ensure the player has a way to get back to the other game if they want to.
+	; NOTE: we don't need to set the seed satchel treasure flag for the player to
+	;       use gale seeds, they just need them selected and flagged as obtained.
+	ld hl,wInventoryStorage
+	-
+		ldi a,(hl)
+		or a
+		jr nz,-
+
+	dec hl
+	ld (hl),TREASURE_SEED_SATCHEL
+
+	ld a,TREASURE_GALE_SEEDS
+	ld c,$20
+	call giveTreasure
+
+	; select the gale seeds
+	ld a,$03
+	ld (wSatchelSelectedSeeds),a
+
 	; remove the temporary items
 	xor a
 	ld hl,wInventoryB
@@ -461,9 +464,9 @@ initializeNgpFile:
 	; determines how many charges to add for that amount.
 	.db $00, $00, $00, $00 ; no charges for starting 4 heart containers.
 	.db $01, $02, $03, $04 ; after that, we give 1 container for each heart
-	.db $04, $05, $05, $06 ; up to a certain amount, at which the rate drops
-	.db $06, $07, $07, $07 ; off so the player can't hoard them too easily
-	.db $08, $08, $08, $09
+	.db $05, $06, $06, $06 ; up to a certain amount, at which the rate drops
+	.db $07, $07, $07, $08 ; off so the player can't hoard them too easily
+	.db $08, $08, $09, $09
 	.db $09, $09, $0a, $0a
 	.db $0a, $0a, $0b, $0b
 	.db $0b, $0b, $0b, $0c
@@ -627,7 +630,7 @@ saveFile:
 	call getComboCompleted
 	ld hl,wFileIsCompleted
 	jr z,+
-		set COMBO_FLAG_BIT_LINKED_BEATEN,(hl)
+		set FILE_FLAG_BIT_LINKED_BEATEN,(hl)
 	+
 
 .elif defined(ROM_AGES)
@@ -1012,7 +1015,7 @@ initializeComboGame:
 	ld hl,wFileIsCompleted
 	ld a,$f0
 	and (hl)
-	or $08
+	set FILE_FLAG_BIT_LINKED_STARTED,a
 	ld (hl),a
 
 	xor a
@@ -1098,10 +1101,25 @@ initializeComboGame:
 		or a
 		jr nz,-
 
-	; ensure the player has a way to get back to the other game if they want to
-	; they won't be able to use them until they get a seed satchel, but thats fine
+	; ensure the player has a way to get back to the other game if they want to.
+	; NOTE: we don't need to set the seed satchel treasure flag for the player to
+	;       use gale seeds, they just need them selected and flagged as obtained.
+	ld hl,wInventoryStorage
+	-
+		ldi a,(hl)
+		or a
+		jr nz,-
+
+	dec hl
+	ld (hl),TREASURE_SEED_SATCHEL
+
 	ld a,TREASURE_GALE_SEEDS
+	ld c,$20
 	call giveTreasure
+
+	; select the gale seeds
+	ld a,$03
+	ld (wSatchelSelectedSeeds),a
 
 	.if defined(ROM_COMBO)
 		callab interactionCodeAges11.initializeChildOnGameStart

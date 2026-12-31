@@ -23,9 +23,9 @@ galeSeedMenu_state0:
 .if defined(ROM_COMBO)
 	; give the player instructions if they've not travelled to the other game
 	ld a,(wFileIsCompleted)
-	or a
+	and $30 | (1<<FILE_FLAG_BIT_FILE_COMPLETED)
 	jr z,+
-		bit 3,a
+		bit FILE_FLAG_BIT_LINKED_STARTED,a
 		jr nz,+
 			ld a,$02
 			ld (wTextboxPosition),a
@@ -82,10 +82,10 @@ galeSeedMenu_state1:
 
 .if defined(ROM_COMBO)
 @selectPressed:
-	; only allow switching games if this game is completed
-	; or both games were started on this file
+	; only allow switching games if this game is completed, this
+	; is a NG+ file, or both games were started on this file
 	ld a,(wFileIsCompleted)
-	or a
+	and $30 | (1<<FILE_FLAG_BIT_FILE_COMPLETED) | (1<<FILE_FLAG_BIT_LINKED_STARTED)
 	ret z
 
 	ld a,$03

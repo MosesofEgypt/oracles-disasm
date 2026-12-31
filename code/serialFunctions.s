@@ -402,9 +402,9 @@ sendFileHeader:
 	ld e,a
 	ld a,(wFileIsCompleted)
 .if defined(ROM_COMBO)
-	and $31
+	and $30 | (1<<FILE_FLAG_BIT_FILE_COMPLETED)
 .else
-	and $01
+	and 1<<FILE_FLAG_BIT_FILE_COMPLETED
 .endif
 	or e
 	ldi (hl),a		; w4FileHeaderPacket.completionType
