@@ -168,9 +168,18 @@ m_PartCode $10
 	or a
 	ret nz
 
-	ld a,TREASURE_SEED_SATCHEL
-	call checkTreasureObtained
-	jr c,@knockOffTree
+	.ifdef SEEDS_WITHOUT_SATCHEL
+		isTreasureFlagSet TREASURE_SEED_SATCHEL
+		jr nz,@knockOffTree
+		isTreasureFlagSet TREASURE_SLINGSHOT
+		jr nz,@knockOffTree
+		isTreasureFlagSet TREASURE_SHOOTER
+		jr nz,@knockOffTree
+	.else
+		ld a,TREASURE_SEED_SATCHEL
+		call checkTreasureObtained
+		jr c,@knockOffTree
+	.endif
 
 	; Don't have satchel
 	ld a,d

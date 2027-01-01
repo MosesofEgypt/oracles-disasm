@@ -44,7 +44,8 @@ m_EnemyCode $04
 	;       allow refighting twinrova and ganon if desired.
 	ld a,GLOBALFLAG_BEAT_GANON
 	call setGlobalFlag
-	call setComboCompleted
+	ld b,1<<COMBO_FLAG_BIT_LINKED_BEATEN
+	call setComboFlag
 	call saveFile
 .endif
 

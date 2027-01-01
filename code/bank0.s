@@ -2454,9 +2454,24 @@ comboLoadSpecificGame:
 	jr ++
 
 ;;
+; @param	b	mask of the flag(s) to check
 ; @param	hActiveFileSlot	File index
-setComboCompleted:
+getComboFlag:
 	ld c,$07
+	jr ++
+
+;;
+; @param	b	mask of the flag(s) to set
+; @param	hActiveFileSlot	File index
+setComboFlag:
+	ld c,$08
+	jr ++
+
+;;
+; @param	b	mask of the flag(s) to set
+; @param	hActiveFileSlot	File index
+unsetComboFlag:
+	ld c,$09
 	jr ++
 .endif
 
@@ -2464,7 +2479,7 @@ setComboCompleted:
 ;;
 ; @param	hActiveFileSlot	File index
 initializeNgpFile:
-	ld c,$08
+	ld c,$0a
 	jr ++
 .endif
 

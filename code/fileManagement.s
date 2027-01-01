@@ -96,8 +96,12 @@ fileManagementFunction:
 .if defined(ROM_COMBO)
 	.dw comboLoadOtherGame
 	.dw comboLoadSpecificGame
-	.dw setComboCompleted
+	.dw getComboFlag
+	.dw setComboFlag
+	.dw unsetComboFlag
 .else
+	.dw noFileManagementOp
+	.dw noFileManagementOp
 	.dw noFileManagementOp
 	.dw noFileManagementOp
 	.dw noFileManagementOp
@@ -114,9 +118,10 @@ initializeNgpFile:
 	; mark save as not having both games started/beaten
 	ld a,$0a
 	ld ($1111),a
-	call getComboSaveFileFlags
-	res COMBO_FLAG_BIT_LINKED_STARTED,(hl)
-	res COMBO_FLAG_BIT_LINKED_BEATEN,(hl)
+
+	ld b,(1<<COMBO_FLAG_BIT_LINKED_STARTED)|(1<<COMBO_FLAG_BIT_LINKED_BEATEN)
+	call unsetComboFlag
+
 	xor a
 	ld ($1111),a
 
@@ -204,7 +209,7 @@ initializeNgpFile:
 	ld (wFluteIcon),a
 	ld (wObtainedSeasons),a
 	ld (wNumBombchus),a
-
+	ld (wTradeItem),a
 	ld (wEssencesObtained),a
 	.ifndef ENABLE_MULTI_RING
 		ld (wActiveRing),a
@@ -318,6 +323,14 @@ initializeNgpFile:
 	ldi (hl),a
 	ld  (hl),a
 
+	; determine if there's a permanent extra heart to calculate in
+	ld a,GLOBALFLAG_DONE_GRAVEYARD_SECRET
+	call checkGlobalFlag
+	ld b,5 ; initial HC count
+	jr z,+
+		inc b
+	+
+
 	; convert heart container count into flask charges
 	ld hl,wLinkMaxHealth
 	ld a,(hl)
@@ -325,7 +338,11 @@ initializeNgpFile:
 	and $fc
 	rra
 	rra
-	cp 33
+	ld c,a
+	ld a,c
+	sub b
+
+	cp 33-5
 	jr c,+
 		; invalid heart container count
 		xor a
@@ -333,12 +350,13 @@ initializeNgpFile:
 	ld c,a
 
 	; initialize wLinkHealth and wLinkMaxHealth
-	ld a,5*4 ; 5 hearts
+	ld a,b ; multiply by 4
+	add a  ; to convert to
+	add a  ; initial health
 	ldd (hl),a
 	ld  (hl),a
 
-	; indexing is zero-based, but container count isnt
-	ld hl,@heartToFlaskConversionTable-1
+	ld hl,@heartToFlaskConversionTable
 	ld a,c
 	addAToHl
 	ld c,(hl)
@@ -382,6 +400,10 @@ initializeNgpFile:
 		add $10
 	+
 	ld (hl),a
+
+	; stop sfx to prevent item acquisition sounds from playing
+	ld a,SNDCTRL_STOPSFX
+	call playSound
 	ret
 
 @resetPairedFlags:
@@ -459,17 +481,17 @@ initializeNgpFile:
 	.db $00 ; terminator
 
 @heartToFlaskConversionTable:
-	; table is keyed by how many heart containers the
-	; player had when they initialized the NG+ file.
+	; table is keyed by how many extra heart containers
+	; the player had when they initialized the NG+ file.
 	; determines how many charges to add for that amount.
-	.db $00, $00, $00, $00 ; no charges for starting 4 heart containers.
-	.db $01, $02, $03, $04 ; after that, we give 1 container for each heart
-	.db $05, $06, $06, $06 ; up to a certain amount, at which the rate drops
+	.db $01, $02, $03, $04 ; we give 1 container for each extra heart up
+	.db $05, $06, $06, $06 ; to a certain amount, at which the rate drops
 	.db $07, $07, $07, $08 ; off so the player can't hoard them too easily
 	.db $08, $08, $09, $09
 	.db $09, $09, $0a, $0a
 	.db $0a, $0a, $0b, $0b
 	.db $0b, $0b, $0b, $0c
+	.db $00 ; shouldn't be possible, but handling an edge case
 
 isEitherGlobalSet:
 	ld a,b
@@ -604,34 +626,45 @@ saveFile:
 	ld a,$0a
 	ld ($1111),a
 	call getComboSaveFileFlags
+
 	; set or unset the flag to indicate which game was last played
 	call wIsSeasons
 	jr c,+
 		; ages
-		bit COMBO_FLAG_BIT_PREVIOUS_GAME,(hl)
-
-		; if the flag differs, that means both games were started
-		; on this savefile, so we need to indicate this via flags
-		jr z,++
-			res COMBO_FLAG_BIT_PREVIOUS_GAME,(hl)
-			set COMBO_FLAG_BIT_LINKED_STARTED,(hl)
-			jr ++
+		res COMBO_FLAG_BIT_PREVIOUS_GAME,(hl)
+		jr ++
 	+
 		; seasons
-		bit COMBO_FLAG_BIT_PREVIOUS_GAME,(hl)
-		jr nz,++
-			set COMBO_FLAG_BIT_PREVIOUS_GAME,(hl)
-			set COMBO_FLAG_BIT_LINKED_STARTED,(hl)
-			jr ++
+		set COMBO_FLAG_BIT_PREVIOUS_GAME,(hl)
 	++
-	xor a
-	ld ($1111),a
 
-	call getComboCompleted
+	; set linked heart flag when saving linked game
+	ld a,(wFileIsLinkedGame)
+	or a
+	jr z,+
+		set COMBO_FLAG_BIT_LINKED_STARTED,(hl)
+
+		.ifdef ENABLE_NEW_GAME_PLUS
+			call getIsNewGamePlus
+			jr nz,+
+		.endif
+
+		; because of sister secrets, we only need to check one done flag
+		ld a,GLOBALFLAG_DONE_GRAVEYARD_SECRET
+		call checkGlobalFlag
+		jr z,+
+			ld b,1<<COMBO_FLAG_BIT_GAVE_LINKED_HEART
+			call nz,setComboFlag
+	+
+
+	ld b,1<<COMBO_FLAG_BIT_LINKED_BEATEN
+	call getComboFlag
 	ld hl,wFileIsCompleted
 	jr z,+
 		set FILE_FLAG_BIT_LINKED_BEATEN,(hl)
 	+
+	xor a
+	ld ($1111),a
 
 .elif defined(ROM_AGES)
 	ld (hl),$01
@@ -747,7 +780,8 @@ comboLoadOtherGame:
 	ld c,a
 	push bc
 
-	call getComboStarted
+	ld b,1<<COMBO_FLAG_BIT_LINKED_STARTED
+	call getComboFlag
 
 	jr nz,+
 		call initializeComboGame
@@ -771,9 +805,10 @@ comboLoadOtherGame:
 	or (hl)
 	ld (hl),a
 
-	; stop music and sfx to prevent item acquisition sounds from playing
 	ld a,SNDCTRL_STOPMUSIC
 	call playSound
+
+	; stop sfx to prevent item acquisition sounds from playing
 	ld a,SNDCTRL_STOPSFX
 	call playSound
 
@@ -813,6 +848,15 @@ loadAcrossComboGame:
 	m_LoadSavefileSection_end wGlobalFlags+15,            wSlingshotSelectedSeeds+1
 	m_LoadSavefileSection_end wBiggoronSwordOverflowItem, wSaveFileMainSectionEnd
 	m_LoadSavefileSection_end wGroup0RoomFlags,           wGroupRoomFlagsEnd
+
+.ifdef ENABLE_NEW_GAME_PLUS
+	call getIsNewGamePlus
+	jr nz,+
+.endif
+	; in regular new-game files, the heart containers and heart
+	; pieces won't transfer across games. thats only a NGP thing
+	m_LoadSavefileSection_len wLinkHealth, $03
+	+
 
 	.ifdef MORE_MESSAGE_SPEEDS
 		pop de
@@ -961,10 +1005,36 @@ loadAcrossComboGame:
 	ld hl,wFileIsCompleted
 	set 3,(hl)
 
+	; transfer the linked NG(not plus) heart container to the other game on load
+	ld a,(wFileIsLinkedGame)
+	or a
+	jr z,+
+
+.ifdef ENABLE_NEW_GAME_PLUS
+	call getIsNewGamePlus
+	jr nz,+
+.endif
+
+	; because of sister secrets, we only need to check one done flag
+	ld a,GLOBALFLAG_DONE_GRAVEYARD_SECRET
+	call checkGlobalFlag
+	jr z,+
+		ld b,1<<COMBO_FLAG_BIT_GAVE_LINKED_HEART
+		call getComboFlag
+		jr nz,+
+			ld hl,wLinkMaxHealth
+			bit 7,(hl)
+			jr nz,+
+				ld a,(hl)
+				add $04
+				ld (hl),a
+	+
+
 	; NOTE: this bit will make its way into the file select to cause
 	;       the triforce to be drawn. instead of indicating this as a
 	;       "Hero Mode" file, it indicates the full game was beaten.
-	call getComboCompleted
+	ld b,1<<COMBO_FLAG_BIT_LINKED_BEATEN
+	call getComboFlag
 	jr z,+
 		set COMBO_FLAG_BIT_LINKED_BEATEN,(hl)
 	+
@@ -1558,23 +1628,35 @@ getLastGamePlayed:
 	jr _comboFlagReturn
 
 ;;
-; @param[out] zflag Unset if both games were started on this savefile
-getComboStarted:
+; @param b			mask of the flag(s) to check
+; @param[out] a 	Result of flag AND operation
+; @param[out] zflag	Result of flag AND operation
+getComboFlag:
 	push hl
 	call _comboFlagHelper
-	bit COMBO_FLAG_BIT_LINKED_STARTED,(hl)
+	ld a,b
+	and (hl)
 	jr _comboFlagReturn
 
-setComboCompleted:
+;;
+; @param b			mask of the flag(s) to set
+setComboFlag:
 	push hl
 	call _comboFlagHelper
-	set COMBO_FLAG_BIT_LINKED_BEATEN,(hl)
+	ld a,b
+	or (hl)
+	ld (hl),a
 	jr _comboFlagReturn
 
-getComboCompleted:
+;;
+; @param b			mask of the flag(s) to unset
+unsetComboFlag:
 	push hl
 	call _comboFlagHelper
-	bit COMBO_FLAG_BIT_LINKED_BEATEN,(hl)
+	ld a,b
+	cpl
+	and (hl)
+	ld (hl),a
 	jr _comboFlagReturn
 
 setComboLastIntroSeen:
@@ -1628,7 +1710,7 @@ _comboGlobalFlagHelper:
 ; @param[out] hl Address of the flags for this savefile combo
 getComboGlobalFlags:
 	; using the last byte in the block
-	ld hl,$bfff
+	ld hl,COMBO_FLAGS_ADDRESS + $03
 	ret
 
 ;;
@@ -1643,9 +1725,9 @@ getComboSaveFileFlags:
 	ret
 
 @comboGameFlagAddresses:
-	.dw $bff0 + $00
-	.dw $bff0 + $01
-	.dw $bff0 + $02
+	.dw COMBO_FLAGS_ADDRESS + $00
+	.dw COMBO_FLAGS_ADDRESS + $01
+	.dw COMBO_FLAGS_ADDRESS + $02
 .endif
 
 ;;

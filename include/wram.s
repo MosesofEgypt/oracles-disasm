@@ -1303,7 +1303,7 @@ wOam: ; $cb00
 wOamEnd: ; $cba0
 	.db
 
-wTextIsActive: ; $cba0/$cba0
+wTextIsActive: ; $cba0
 ; Nonzero if text is being displayed.
 ; If $80, text has finished displaying while TEXTBOXFLAG_NONEXITABLE is set.
 	db

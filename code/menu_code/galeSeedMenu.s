@@ -23,7 +23,7 @@ galeSeedMenu_state0:
 .if defined(ROM_COMBO)
 	; give the player instructions if they've not travelled to the other game
 	ld a,(wFileIsCompleted)
-	and $30 | (1<<FILE_FLAG_BIT_FILE_COMPLETED)
+	and $30 | (1<<FILE_FLAG_BIT_FILE_COMPLETED) | (1<<FILE_FLAG_BIT_LINKED_STARTED)
 	jr z,+
 		bit FILE_FLAG_BIT_LINKED_STARTED,a
 		jr nz,+

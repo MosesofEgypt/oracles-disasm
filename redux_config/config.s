@@ -32,6 +32,10 @@
 ; NOTE: this isn't fully implemented yet, so don't expect much
 ;.define INCREASED_ROOM_SIZES
 
+; allows collecting seeds without a satchel as long
+; as you have either the slingshot or seed shooter.
+;.define SEEDS_WITHOUT_SATCHEL
+
 .ifdef ENABLE_FULL_REDUX
 	; if ENABLE_FULL_REDUX is enabled, the options below will
 	; be enabled. This is the easiest way to enable everything.
