@@ -137,16 +137,16 @@
 .ende
 
 .enum 0
+	COMBO_GLOBALFLAG_BIT_LAST_INTRO_SEEN	db
+.ende
+.endif
+
+.enum 0
 	FILE_FLAG_BIT_FILE_COMPLETED		db
 	FILE_FLAG_BIT_LINKED_BEATEN			db
 	FILE_FLAG_BIT_2						db
 	FILE_FLAG_BIT_LINKED_STARTED		db
 .ende
-
-.enum 0
-	COMBO_GLOBALFLAG_BIT_LAST_INTRO_SEEN	db
-.ende
-.endif
 
 .define COMBO_FLAGS_ADDRESS		$bff0
 

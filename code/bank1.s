@@ -5632,7 +5632,7 @@ screenTransitionLostWoods:
 
 ; @param[out]	cflag	Set if the west transition succeeded.
 @checkSwordUpgradeTransitions:
-.ifdef ENABLE_NEW_GAME_PLUS
+.if defined(ENABLE_NEW_GAME_PLUS) && defined(RANDOMIZE_NGP_LOST_WOODS_SWORD_PATH)
 	call getIsNewGamePlus
 	jr z,+
 		call getNgpLostWoodsTransitionDir
@@ -5683,7 +5683,7 @@ screenTransitionLostWoods:
 	scf
 	ret
 
-.ifdef ENABLE_NEW_GAME_PLUS
+.if defined(ENABLE_NEW_GAME_PLUS) && defined(RANDOMIZE_NGP_LOST_WOODS_SWORD_PATH)
 getNgpLostWoodsTransitionDir:
 	ld hl,wGameID
 	ldi a,(hl)

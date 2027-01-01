@@ -14,7 +14,7 @@ m_InteractionCode $5b
 	call interactionSetAlwaysUpdateBit
 	ld a,>TX_0b00
 	call interactionSetHighTextIndex
-.ifdef ENABLE_NEW_GAME_PLUS
+.if defined(ENABLE_NEW_GAME_PLUS) && defined(RANDOMIZE_NGP_LOST_WOODS_SWORD_PATH)
 	call getIsNewGamePlus
 	jr z,+
 		push bc

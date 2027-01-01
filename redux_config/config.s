@@ -36,6 +36,9 @@
 ; as you have either the slingshot or seed shooter.
 ;.define SEEDS_WITHOUT_SATCHEL
 
+; randomizes the lost woods path to the noble sword in NG+
+.define RANDOMIZE_NGP_LOST_WOODS_SWORD_PATH
+
 .ifdef ENABLE_FULL_REDUX
 	; if ENABLE_FULL_REDUX is enabled, the options below will
 	; be enabled. This is the easiest way to enable everything.

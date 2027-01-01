@@ -3001,7 +3001,7 @@ lostWoodsDekuScrubScript:
 	writeobjectbyte $77, $04
 	setanimation $04
 	writeobjectbyte $4f, $ff
-.ifdef ENABLE_NEW_GAME_PLUS
+.if defined(ENABLE_NEW_GAME_PLUS) && defined(RANDOMIZE_NGP_LOST_WOODS_SWORD_PATH)
 	; if this is NG+, use the randomized order
 	jumpifmemoryset wFileIsCompleted, $30, +
 		showtextlowindex <TX_0b50

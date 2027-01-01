@@ -1,5 +1,6 @@
 groups:
 - group: 0x0b
+  allow_undefined: [ 0x5a, 0x5b, 0x5c, 0x5d, 0x5e, 0x5f ]
   data:
   - name: TX_0b01
     index: 0x01
@@ -7,6 +8,42 @@ groups:
       \pos(2)Splendid! I can
       finally focus!
       Here! Take this!
+
+  - name: TX_0b60
+    index: 0x60
+    text: |-
+      \pos(2)\sfx(0xc6)Dee! What a
+      tune! I love it!
+      I'll teach you
+      the way to my
+      \col(3)Secret Spot\col(0)!\stop
+      Travel west as
+      temperatures go
+      from \call(0xff), to
+      \call(0xfe), to \call(0xfd),
+      to \call(0xfc) and
+      you'll find it!
+
+  - name: TX_0b61
+    index: 0x61
+    text: |-
+      \col(3)warm\col(0)
+
+  - name: TX_0b62
+    index: 0x62
+    text: |-
+      \col(3)hot\col(0)
+
+  - name: TX_0b63
+    index: 0x63
+    text: |-
+      \col(3)cool\col(0)
+
+  - name: TX_0b64
+    index: 0x64
+    text: |-
+      \col(3)cold\col(0)
+
 - group: 0x0e
   allow_undefined: [0x2b]
   data:

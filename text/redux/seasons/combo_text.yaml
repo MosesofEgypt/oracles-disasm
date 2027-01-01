@@ -28,45 +28,6 @@ groups:
       ready to depart,
       a \col(3)Gale Seed\col(0) will
       guide you there.
-
-- group: 0x0b
-  data:
-  - name: TX_0b60
-    index: 0x60
-    text: |-
-      \pos(2)\sfx(0xc6)Dee! What a
-      tune! I love it!
-      I'll teach you
-      the way to my
-      \col(3)Secret Spot\col(0)!\stop
-      Travel west as
-      seasons change
-      from \call(0xff), 
-      to \call(0xfe), to
-      \call(0xfd), and
-      then \call(0xfc) and
-      you'll find it!
-
-  - name: TX_0b61
-    index: 0x61
-    text: |-
-      \col(3)Spring\col(0)
-
-  - name: TX_0b62
-    index: 0x62
-    text: |-
-      \col(3)Summer\col(0)
-
-  - name: TX_0b63
-    index: 0x63
-    text: |-
-      \col(3)Autumn\col(0)
-
-  - name: TX_0b64
-    index: 0x64
-    text: |-
-      \col(3)Winter\col(0)
-
 - group: 0x53
   data:
   - name: TX_5302
