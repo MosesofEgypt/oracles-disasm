@@ -43,10 +43,12 @@ m_EnemyCode $04
 	; NOTE: doing this BEFORE the room flags are updated to
 	;       allow refighting twinrova and ganon if desired.
 	ld a,GLOBALFLAG_BEAT_GANON
+	push de
 	call setGlobalFlag
 	ld b,1<<COMBO_FLAG_BIT_LINKED_BEATEN
 	call setComboFlag
 	call saveFile
+	pop de
 .endif
 
 	call getThisRoomFlags

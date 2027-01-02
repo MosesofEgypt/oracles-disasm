@@ -641,9 +641,15 @@ saveFile:
 	; set linked heart flag when saving linked game
 	ld a,(wFileIsLinkedGame)
 	or a
+	push af
 	jr z,+
 		set COMBO_FLAG_BIT_LINKED_STARTED,(hl)
+	+
+	xor a
+	ld ($1111),a
 
+	pop af
+	jr z,+
 		.ifdef ENABLE_NEW_GAME_PLUS
 			call getIsNewGamePlus
 			jr nz,+
@@ -663,8 +669,6 @@ saveFile:
 	jr z,+
 		set FILE_FLAG_BIT_LINKED_BEATEN,(hl)
 	+
-	xor a
-	ld ($1111),a
 
 .elif defined(ROM_AGES)
 	ld (hl),$01

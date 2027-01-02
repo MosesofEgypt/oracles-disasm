@@ -415,7 +415,6 @@ agesFunc_10_7298:
 	ld (wGenericCutscene.cbba),a
 	call incEndingCutsceneSubstate
 	call disableLcd
-.if !defined(ROM_COMBO) || !defined(ENABLE_NEW_GAME_PLUS)
 	callab bank3.generateGameTransferSecret
 	ldh a,(R_SVBK)
 	push af
@@ -431,7 +430,6 @@ agesFunc_10_7298:
 	jr nz,-
 	pop af
 	ldh (R_SVBK),a
-.endif
 	
 	ld a,GFXH_SECRET_FOR_LINKED_GAME
 	call loadGfxHeader
@@ -440,11 +438,7 @@ agesFunc_10_7298:
 	ld a,PALH_05
 	call loadPaletteHeader
 	call checkIsLinkedGame
-.if defined(ENABLE_NEW_GAME_PLUS) && defined(ROM_COMBO)
-	ld a,GFXH_NEW_GAME_PLUS_BANNER
-.else
 	ld a,GFXH_HEROS_SECRET_TEXT
-.endif
 	call nz,loadGfxHeader
 	call clearDynamicInteractions
 	call clearOam
@@ -454,11 +448,8 @@ agesFunc_10_7298:
 	ld (hl),$3c
 	call fileSelect_redrawDecorations
 .if defined(ENABLE_NEW_GAME_PLUS)
-	call checkIsLinkedGame
-	jr nz,+
-		ld a,MUS_ESSENCE_ROOM
-		call playSound
-	+
+	ld a,MUS_ESSENCE_ROOM
+	call playSound
 .endif
 	jp fadeinFromWhite
 @substate5:
@@ -490,7 +481,7 @@ agesFunc_10_7298:
 .endif
 	call getFreeInteractionSlot
 	jr nz,+
-	ld (hl),$d1
+	ld (hl),INTERAC_GAME_COMPLETE_DIALOG
 	xor a
 	ld (wTmpcfc0.genericCutscene.cfde),a
 +

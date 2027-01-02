@@ -65,60 +65,7 @@ groups:
       Play which game?
        \opt()Ages  \opt()Seasons
        \opt()Random \opt()Cancel
-  - name: TX_NGP_MSG0
-    index: 0x4c
-    text: |-
-      \pos(2)Your quest has
-      come to a close.\stop
-      Should you wish
-      to test yourself
-      further, a new
-      challenge awaits
-      in \col(3)New Game+\col(0).
-  - name: TX_NGP_MSG1
-    index: 0x4d
-    text: |-
-      \pos(2)If you accept,
-      your quest will
-      begin anew, but
-      all your rupees,
-      heart pieces,
-      rings, and game-
-      linking secret
-      rewards will
-      be retained.\stop
-      You will receive
-      a refillable
-      \col(3)Fairy Flask\col(0)
-      to heal with, as
-      heart refills no
-      longer appear.
-      All collected
-      heart containers
-      are converted to
-      flask charges.\stop
-      Enemies will be
-      stronger, and
-      may act in new,
-      dangerous ways.\stop
-      \col(3)Saving\col(0) is
-      \col(3)disabled\col(0) inside
-      dungeons, among
-      other changes.\stop
-      If you find the
-      quest lacking
-      challenge, you
-      may ascend to a
-      more challenging
-      \col(3)New Game+\col(0) quest
-      at any time.\stop
-      Be wary though,
-      as this decision
-      cannot be undone
-      once made.\stop
-      Do you need that
-      to be repeated?
-       \opt()Yes \opt()No
+
 - group: 0x09
   allow_undefined: [0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x6e, 0x6f,
                     0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7a, 0x7b,

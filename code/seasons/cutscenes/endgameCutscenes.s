@@ -2008,7 +2008,6 @@ endgameCutsceneHandler_0a_stage3_seasons:
 	ld (wGenericCutscene.cbba),a
 	call incEndingCutsceneSubstate
 	call disableLcd
-.if !defined(ROM_COMBO) || !defined(ENABLE_NEW_GAME_PLUS)
 	call bank3.generateGameTransferSecret
 	ldh a,(R_SVBK)
 	push af
@@ -2024,7 +2023,6 @@ endgameCutsceneHandler_0a_stage3_seasons:
 	jr nz,-
 	pop af
 	ldh (R_SVBK),a
-.endif
 
 	ld a,GFXH_SECRET_FOR_LINKED_GAME
 	call loadGfxHeader
@@ -2033,11 +2031,7 @@ endgameCutsceneHandler_0a_stage3_seasons:
 	ld a,PALH_05
 	call loadPaletteHeader
 	call checkIsLinkedGame
-.if defined(ENABLE_NEW_GAME_PLUS) && defined(ROM_COMBO)
-	ld a,GFXH_NEW_GAME_PLUS_BANNER
-.else
 	ld a,GFXH_HEROS_SECRET_TEXT
-.endif
 	call nz,loadGfxHeader
 	call clearDynamicInteractions
 	call clearOam
@@ -2047,11 +2041,8 @@ endgameCutsceneHandler_0a_stage3_seasons:
 	ld (hl),$3c
 	call fileSelect_redrawDecorations
 .if defined(ENABLE_NEW_GAME_PLUS)
-	call checkIsLinkedGame
-	jr nz,+
-		ld a,MUS_ESSENCE_ROOM
-		call playSound
-	+
+	ld a,MUS_ESSENCE_ROOM
+	call playSound
 .endif
 	jp fadeinFromWhite
 

@@ -9003,7 +9003,8 @@ getFlaskChargePrice:
 getIsNewGamePlus:
 	push hl
 	ld h,a
-	call getNewGamePlusCycle
+	ld a,(wFileIsCompleted)
+	and $30
 	ld a,h
 	pop hl
 	ret

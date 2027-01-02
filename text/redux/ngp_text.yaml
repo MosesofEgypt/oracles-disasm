@@ -11,6 +11,63 @@ groups:
       can now be used
       more times!
 
+- group: 0x03
+  allow_undefined: [0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a, 0x4b]
+  data:
+  - name: TX_NGP_MSG0
+    index: 0x4c
+    text: |-
+      \pos(3)Your quest has
+      come to a close.\stop
+      Should you wish
+      to test yourself
+      further, a new
+      challenge awaits
+      in \col(3)New Game+\col(0).
+  - name: TX_NGP_MSG1
+    index: 0x4d
+    text: |-
+      \pos(3)If you accept,
+      your quest will
+      begin anew, but
+      all your rupees,
+      heart pieces,
+      rings, and
+      game-link
+      rewards will
+      be retained.\stop
+      You will receive
+      a refillable
+      \col(3)Fairy Flask\col(0)
+      to heal with, as
+      heart refills no
+      longer appear.
+      Collected hearts
+      will change into
+      flask charges.\stop
+      Enemies will be
+      stronger, and
+      may act in new,
+      dangerous ways.\stop
+      \col(3)Saving\col(0) is
+      \col(3)disabled\col(0) inside
+      dungeons, among
+      other changes.\stop
+      If you find the
+      quest lacking
+      challenge, you
+      may ascend to a
+      more challenging
+      \col(3)New Game+\col(0) quest
+      at any time.\stop
+      Be wary though,
+      as this decision
+      cannot be undone
+      once made.\stop
+      Do you need that
+      to be repeated?
+       \opt()Yes \opt()No
+
 - group: 0x51
   allow_undefined: [0x10, 0x11, 0x12]
   data:
